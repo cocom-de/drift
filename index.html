@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#07090c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>DRIFT // Генератор прогулок v1.02</title>
+  <title>DRIFT // Генератор прогулок v1.03</title>
 
   <!-- Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
@@ -69,7 +69,7 @@
       color: #7f8ea3 !important;
     }
 
-    /* Custom Leaflet Popup for GPS Arrow */
+    /* Custom Leaflet Popup for GPS Dot */
     .leaflet-popup-content-wrapper {
       background: rgba(13, 18, 26, 0.96) !important;
       color: var(--text-main) !important;
@@ -134,6 +134,15 @@
       pointer-events: none;
     }
 
+    .hud-left-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+      pointer-events: none;
+    }
+
     .hud-pill {
       pointer-events: auto;
       background: var(--bg-panel);
@@ -141,13 +150,14 @@
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border-subtle);
       border-radius: 13px;
-      padding: 8px 12px;
+      padding: 7px 11px;
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       font-size: 12px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-      max-width: calc(100vw - 108px);
+      flex: 1;
+      min-width: 0;
     }
 
     .brand-dot {
@@ -179,19 +189,20 @@
     .hud-title {
       font-family: var(--font-mono);
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       font-size: 11px;
       color: var(--text-main);
     }
 
     .gps-timer-badge {
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 9px;
       color: var(--cyan);
       background: rgba(0, 217, 245, 0.12);
       border: 1px solid rgba(0, 217, 245, 0.28);
       border-radius: 5px;
       padding: 1px 5px;
+      white-space: nowrap;
     }
 
     .hud-status {
@@ -211,8 +222,10 @@
     }
 
     .icon-btn {
+      pointer-events: auto;
       width: 38px;
       height: 38px;
+      flex-shrink: 0;
       border-radius: 11px;
       background: var(--bg-panel);
       backdrop-filter: blur(14px);
@@ -223,7 +236,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 15px;
+      font-size: 16px;
       transition: all 0.15s ease;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
     }
@@ -237,6 +250,209 @@
       border-color: var(--accent);
       color: var(--accent);
       background: rgba(0, 245, 160, 0.12);
+    }
+
+    /* Slide-out Menu Drawer (Hamburger Menu) */
+    .menu-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(4, 6, 10, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .menu-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .menu-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(320px, 84vw);
+      z-index: 85;
+      background: #0b0f15;
+      border-right: 1px solid var(--border-subtle);
+      padding: max(16px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transform: translateX(-104%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 16px 0 40px rgba(0, 0, 0, 0.8);
+    }
+
+    .menu-backdrop.open .menu-drawer {
+      transform: translateX(0);
+    }
+
+    .menu-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .menu-title {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .menu-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .menu-save-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .menu-save-card:active {
+      transform: scale(0.98);
+    }
+
+    .menu-save-card.cached {
+      border-color: var(--border-accent);
+      background: rgba(0, 245, 160, 0.07);
+    }
+
+    .menu-save-info {
+      min-width: 0;
+    }
+
+    .menu-save-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .menu-save-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .menu-save-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .history-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .history-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .history-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .history-clear-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 77, 109, 0.35);
+      color: #ff758f;
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 2px;
+    }
+
+    .history-empty {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed var(--border-subtle);
+      border-radius: 12px;
+      padding: 18px 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .history-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 9px 11px;
+    }
+
+    .history-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .history-type-tag {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(0, 217, 245, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 217, 245, 0.25);
+    }
+
+    .history-item-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .history-dist {
+      color: var(--accent);
     }
 
     /* Interactive Bottom Control Sheet */
@@ -729,2508 +945,3 @@
     .cta-row {
       display: flex;
       gap: 7px;
-    }
-
-    .btn-primary {
-      flex: 1;
-      height: 46px;
-      border: none;
-      border-radius: 13px;
-      background: linear-gradient(135deg, #00f5a0 0%, #00d9f5 100%);
-      color: #05080b;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      box-shadow: 0 6px 20px rgba(0, 245, 160, 0.28);
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.55;
-      cursor: wait;
-    }
-
-    .btn-trip {
-      height: 46px;
-      padding: 0 14px;
-      border: 1px solid rgba(0, 217, 245, 0.45);
-      border-radius: 13px;
-      background: rgba(0, 217, 245, 0.14);
-      color: var(--cyan);
-      font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      white-space: nowrap;
-    }
-
-    .btn-trip.visible {
-      display: flex;
-    }
-
-    .btn-secondary {
-      width: 46px;
-      height: 46px;
-      flex-shrink: 0;
-      border-radius: 13px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 16px;
-    }
-
-    .btn-secondary.cached {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    /* Dedicated Active Trip View (Replaces Time/Speed setup once trip starts) */
-    .active-trip-view {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .active-trip-view.visible {
-      display: flex;
-    }
-
-    .trip-status-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(0, 217, 245, 0.1);
-      border: 1px solid rgba(0, 217, 245, 0.35);
-      border-radius: 11px;
-      padding: 7px 11px;
-      font-size: 11px;
-    }
-
-    .trip-live-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 8px var(--cyan);
-      margin-right: 6px;
-      animation: pulseDot 1.4s infinite;
-    }
-
-    .trip-metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-    }
-
-    .trip-metric-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 13px;
-      padding: 10px 6px;
-      text-align: center;
-    }
-
-    .trip-metric-val {
-      font-family: var(--font-mono);
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .trip-metric-val.cyan {
-      color: var(--cyan);
-    }
-
-    .trip-metric-val.accent {
-      color: var(--accent);
-    }
-
-    .trip-metric-lbl {
-      font-size: 9px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      margin-top: 3px;
-      letter-spacing: 0.04em;
-    }
-
-    .trip-sub-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .trip-controls-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-center-me {
-      height: 46px;
-      padding: 0 14px;
-      border-radius: 13px;
-      border: 1px solid rgba(0, 217, 245, 0.45);
-      background: rgba(0, 217, 245, 0.14);
-      color: var(--cyan);
-      font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-finish-trip {
-      flex: 1;
-      height: 46px;
-      border-radius: 13px;
-      border: 1px solid rgba(255, 77, 109, 0.6);
-      background: linear-gradient(135deg, rgba(255, 77, 109, 0.25), rgba(255, 77, 109, 0.14));
-      color: #ff758f;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    /* Toast Notification */
-    .toast {
-      position: fixed;
-      top: 62px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-16px);
-      z-index: 60;
-      background: rgba(15, 20, 28, 0.96);
-      border: 1px solid var(--border-accent);
-      color: var(--text-main);
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s ease;
-      max-width: 90vw;
-      text-align: center;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* Monument Details Bottom Modal Card */
-    .poi-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 70;
-      background: rgba(4, 6, 10, 0.72);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 12px;
-    }
-
-    .poi-modal-backdrop.open {
-      display: flex;
-    }
-
-    .poi-card {
-      width: 100%;
-      max-width: 480px;
-      max-height: 78dvh;
-      overflow-y: auto;
-      background: #0e131b;
-      border: 1px solid rgba(255, 184, 0, 0.45);
-      border-radius: 20px;
-      padding: 16px;
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
-      color: var(--text-main);
-    }
-
-    .poi-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .poi-badge {
-      display: inline-block;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--amber);
-      background: rgba(255, 184, 0, 0.14);
-      border: 1px solid rgba(255, 184, 0, 0.35);
-      border-radius: 6px;
-      padding: 2px 7px;
-      margin-bottom: 5px;
-    }
-
-    .poi-title {
-      font-size: 17px;
-      font-weight: 800;
-      line-height: 1.25;
-    }
-
-    .poi-close {
-      width: 32px;
-      height: 32px;
-      flex-shrink: 0;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
-      border: none;
-      color: var(--text-main);
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    .poi-photo {
-      width: 100%;
-      max-height: 210px;
-      object-fit: cover;
-      border-radius: 12px;
-      margin-bottom: 12px;
-      border: 1px solid var(--border-subtle);
-      display: none;
-    }
-
-    .poi-story-box {
-      background: rgba(255, 184, 0, 0.08);
-      border-left: 3px solid var(--amber);
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-      font-size: 13px;
-      line-height: 1.45;
-    }
-
-    .poi-story-label {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--amber);
-      text-transform: uppercase;
-      margin-bottom: 4px;
-    }
-
-    .poi-desc {
-      font-size: 13px;
-      line-height: 1.5;
-      color: #c7d2e0;
-    }
-
-    /* Map Custom Markers */
-    .start-pin {
-      width: 26px;
-      height: 26px;
-      background: #07090c;
-      border: 3px solid #00f5a0;
-      border-radius: 50%;
-      color: #00f5a0;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 14px rgba(0, 245, 160, 0.65);
-    }
-
-    .finish-pin {
-      width: 26px;
-      height: 26px;
-      background: #07090c;
-      border: 3px solid #ffb800;
-      border-radius: 50%;
-      color: #ffb800;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 14px rgba(255, 184, 0, 0.65);
-    }
-
-    /* Apple Fitness style KM pill */
-    .km-pill {
-      background: rgba(10, 14, 20, 0.92);
-      border: 1.5px solid rgba(0, 245, 160, 0.7);
-      color: #f0f4f8;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 10px;
-      white-space: nowrap;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
-      text-align: center;
-    }
-
-    /* Monument Flag Marker */
-    .flag-pin {
-      width: 30px;
-      height: 30px;
-      background: rgba(18, 22, 30, 0.95);
-      border: 2px solid #ffb800;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-      box-shadow: 0 0 14px rgba(255, 184, 0, 0.55);
-      cursor: pointer;
-    }
-
-    /* Interactive Directional GPS Arrow */
-    .gps-arrow-wrap {
-      width: 38px;
-      height: 38px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .gps-arrow-pulse {
-      position: absolute;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: rgba(0, 217, 245, 0.22);
-      border: 1px solid rgba(0, 217, 245, 0.5);
-      animation: arrowRing 2.2s infinite;
-    }
-
-    @keyframes arrowRing {
-      0% { transform: scale(0.75); opacity: 0.9; }
-      100% { transform: scale(1.45); opacity: 0; }
-    }
-
-    .gps-arrow-svg {
-      position: relative;
-      z-index: 2;
-      width: 28px;
-      height: 28px;
-      filter: drop-shadow(0 0 8px rgba(0, 217, 245, 0.9));
-      transition: transform 0.25s ease;
-    }
-  </style>
-</head>
-<body>
-
-  <!-- Map Canvas -->
-  <div id="map"></div>
-
-  <!-- Top HUD -->
-  <div class="hud-top">
-    <div class="hud-pill">
-      <div class="brand-dot" id="gpsDot"></div>
-      <div style="min-width:0;">
-        <div class="hud-title-row">
-          <span class="hud-title">DRIFT v1.02</span>
-          <span class="gps-timer-badge" id="gpsTimerBadge">GPS 10с</span>
-        </div>
-        <div class="hud-status" id="statusText">Определение координат...</div>
-      </div>
-    </div>
-
-    <div class="hud-actions">
-      <button class="icon-btn" id="wakeLockBtn" title="Не гасить экран">☀️</button>
-      <button class="icon-btn" id="locateBtn" title="Центрировать на мне">◎</button>
-    </div>
-  </div>
-
-  <!-- Toast Banner -->
-  <div class="toast" id="toast"></div>
-
-  <!-- Monument Details Card Modal -->
-  <div class="poi-modal-backdrop" id="poiModal">
-    <div class="poi-card">
-      <div class="poi-card-header">
-        <div>
-          <div class="poi-badge" id="poiBadge">ПАМЯТНИК • 1.2 КМ ОТ СТАРТА</div>
-          <div class="poi-title" id="poiTitle">Название места</div>
-        </div>
-        <button class="poi-close" id="closePoiModal">✕</button>
-      </div>
-      <img class="poi-photo" id="poiPhoto" alt="Фото места" />
-      <div class="poi-story-box" id="poiStoryBox">
-        <div class="poi-story-label">📜 История и факты</div>
-        <div id="poiStoryText">Загрузка истории...</div>
-      </div>
-      <div class="poi-desc" id="poiDescText"></div>
-    </div>
-  </div>
-
-  <!-- Interactive Bottom Control Sheet -->
-  <div class="sheet" id="controlSheet">
-    <div class="sheet-handle-row" id="sheetHeader">
-      <span style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);" id="miniSummary">0ч 45м • ~3.8 км</span>
-      <div class="sheet-handle-pill">
-        <div class="sheet-handle"></div>
-      </div>
-      <button class="collapse-toggle" id="toggleSheetBtn">Свернуть</button>
-    </div>
-
-    <!-- Setup Route Telemetry Preview -->
-    <div class="telemetry-bar" id="telemetryBar">
-      <div class="tele-cell">
-        <div class="tele-val" id="statDist">—</div>
-        <div class="tele-lbl">Дистанция</div>
-      </div>
-      <div class="tele-cell">
-        <div class="tele-val" id="statTime">—</div>
-        <div class="tele-lbl">Время пути</div>
-      </div>
-      <div class="tele-cell">
-        <div class="tele-val" id="statDynamic">—</div>
-        <div class="tele-lbl" id="statDynamicLbl">Тротуары • Тишина</div>
-      </div>
-    </div>
-
-    <div class="sheet-body">
-      <!-- SETUP CONTROLS (Hidden automatically when Trip starts) -->
-      <div id="setupControls">
-        <!-- Route Type Switcher -->
-        <div class="topology-switch">
-          <button class="topo-btn active" data-topo="loop">🔄 Кольцевой</button>
-          <button class="topo-btn" data-topo="p2p">📍 От точки к точке</button>
-        </div>
-
-        <!-- Point A -> Point B Bar (visible in p2p mode) -->
-        <div class="p2p-bar" id="p2pBar">
-          <button class="p2p-point-btn" id="selectStartBtn" type="button">
-            <div class="p2p-point-meta">
-              <span class="p2p-point-lbl">🟢 Точка А (Старт)</span>
-              <span class="p2p-point-val" id="startCoordLabel">Моя геопозиция</span>
-            </div>
-          </button>
-          <div class="p2p-point-btn" id="selectFinishBtn">
-            <div class="p2p-point-meta">
-              <span class="p2p-point-lbl">🏁 Точка Б (Финиш)</span>
-              <span class="p2p-point-val" id="finishCoordLabel">Авто (по времени)</span>
-            </div>
-            <button class="p2p-clear-b" id="clearFinishBtn" type="button" title="Сбросить точку Б" style="display:none;">✕</button>
-          </div>
-        </div>
-
-        <!-- Vertical Drum Time Picker -->
-        <div class="picker-wrapper">
-          <div class="picker-reticle"></div>
-          <div class="picker-columns">
-            <div class="wheel-col">
-              <div class="wheel-scroller" id="hoursWheel"></div>
-              <span class="wheel-unit">ЧАС</span>
-            </div>
-            <div class="wheel-divider">:</div>
-            <div class="wheel-col">
-              <div class="wheel-scroller" id="minsWheel"></div>
-              <span class="wheel-unit">МИН</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Quick Duration Presets -->
-        <div class="presets-row">
-          <div class="preset-chip" data-h="0" data-m="30">30 мин</div>
-          <div class="preset-chip" data-h="1" data-m="0">1 час</div>
-          <div class="preset-chip" data-h="2" data-m="30">2ч 30м</div>
-          <div class="preset-chip" data-h="4" data-m="0">4 часа</div>
-        </div>
-
-        <!-- Horizontal Infinite Circular Speed Drum Picker (3.0 - 6.0 km/h) -->
-        <div class="speed-drum-box">
-          <span class="speed-label-tag">ТЕМП</span>
-          <div class="speed-reticle"></div>
-          <div class="speed-scroller" id="speedWheel"></div>
-          <span class="speed-unit-tag">КМ/Ч</span>
-        </div>
-
-        <!-- Filter Modes (Select up to 2 of 3) -->
-        <div class="filters-header">
-          <span>Режим маршрута (до 2 фишек • только с тротуарами):</span>
-          <span id="activeFiltersCount" style="color: var(--accent); font-family: var(--font-mono);">1 / 2</span>
-        </div>
-        <div class="filters-grid">
-          <div class="mode-btn active" data-mode="quiet">
-            <span>🌲 Мало людей</span>
-            <span class="mode-sub">Тропы, парки, без ТЦ</span>
-          </div>
-          <div class="mode-btn" data-mode="landmarks">
-            <span>🗿 Места и арт</span>
-            <span class="mode-sub">Флажки 🚩 и истории</span>
-          </div>
-          <div class="mode-btn" data-mode="explore">
-            <span>🧭 Новые улицы</span>
-            <span class="mode-sub">Свежие сектора</span>
-          </div>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="cta-row">
-          <button class="btn-primary" id="generateBtn">
-            <span>⚡ МАРШРУТ</span>
-          </button>
-          <button class="btn-trip" id="tripBtn">▶ НАЧАТЬ ТРИП</button>
-          <button class="btn-secondary" id="cacheTilesBtn" title="Сохранить карту в офлайн-память">💾</button>
-        </div>
-      </div>
-
-      <!-- ACTIVE TRIP VIEW (Shown ONLY after pressing "Начать трип") -->
-      <div class="active-trip-view" id="activeTripView">
-        <div class="trip-status-header">
-          <span><span class="trip-live-dot"></span><b>ПРОГУЛКА ИДЁТ</b></span>
-          <span style="font-family: var(--font-mono); color: var(--cyan);" id="tripTypeBadge">КОЛЬЦЕВОЙ</span>
-        </div>
-
-        <div class="trip-metrics-grid">
-          <div class="trip-metric-card">
-            <div class="trip-metric-val cyan" id="tripElapsed">00:00</div>
-            <div class="trip-metric-lbl">В пути</div>
-          </div>
-          <div class="trip-metric-card">
-            <div class="trip-metric-val accent" id="tripWalked">0.00 км</div>
-            <div class="trip-metric-lbl">Пройдено</div>
-          </div>
-          <div class="trip-metric-card">
-            <div class="trip-metric-val" id="tripRemaining">—</div>
-            <div class="trip-metric-lbl">Осталось</div>
-          </div>
-        </div>
-
-        <div class="trip-sub-bar">
-          <span id="tripLivePace">Темп: — км/ч</span>
-          <span id="tripRouteStatus" style="color: var(--accent);">✓ На тротуаре</span>
-        </div>
-
-        <div class="trip-controls-row">
-          <button class="btn-center-me" id="tripCenterMeBtn" type="button">◎ Где я</button>
-          <button class="btn-finish-trip" id="finishTripBtn" type="button">⏹ ЗАВЕРШИТЬ ТРИП</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Leaflet JS -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-
-  <script>
-    (() => {
-      // ==========================================
-      // 1. СОСТОЯНИЕ ПРИЛОЖЕНИЯ (ЛИЧНАЯ СЕССИЯ v1.02)
-      // ==========================================
-      const STORAGE_LAST_ROUTE = 'drift_personal_route_v102';
-      const TILE_CACHE_NAME = 'drift-tiles-v102';
-      const GPS_POLL_SECONDS = 10;
-
-      const state = {
-        topology: 'loop',       // 'loop' (кольцевой) | 'p2p' (от точки к точке)
-        pinSelectTarget: 'auto',// 'start' | 'finish' | 'auto'
-        hours: 0,
-        minutes: 45,
-        paceKmh: 5.0,
-        activeModes: ['quiet'], // До 2 фильтров одновременно
-        startLatLng: null,      // [lat, lng]
-        finishLatLng: null,     // [lat, lng] для p2p
-        manualFinish: false,    // Пользователь сам поставил точку Б
-        liveUserLatLng: null,   // [lat, lng]
-        gpsAccuracy: null,
-        headingDeg: 0,
-        followUser: false,
-        gpsCountdown: GPS_POLL_SECONDS,
-        lastSectorAngle: null,
-        routeCoords: [],
-        distanceMeters: 0,
-        sidewalkScore: 100,
-        quietScore: 95,
-        noveltyScore: 90,
-        poiCount: 0,
-        tripActive: false,
-        tripStartTime: null,
-        tripDistanceMeters: 0,
-        tripTrackCoords: [],
-        wakeLock: null
-      };
-
-      // ==========================================
-      // 2. УВЕДОМЛЕНИЯ И ИНТЕРФЕЙС
-      // ==========================================
-      let toastTimer = null;
-      function showToast(msg, duration = 3000) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), duration);
-      }
-
-      function updateStatus(text) {
-        document.getElementById('statusText').textContent = text;
-      }
-
-      // ==========================================
-      // 3. ИНТЕРАКТИВНОЕ ПЕРЕТАСКИВАНИЕ НИЖНЕЙ ШТОРКИ ПАЛЬЦЕМ
-      // ==========================================
-      const sheet = document.getElementById('controlSheet');
-      const toggleSheetBtn = document.getElementById('toggleSheetBtn');
-      const sheetHeader = document.getElementById('sheetHeader');
-      const telemetryBar = document.getElementById('telemetryBar');
-
-      function setSheetCollapsed(collapsed) {
-        sheet.classList.toggle('collapsed', collapsed);
-        toggleSheetBtn.textContent = collapsed ? 'Развернуть' : 'Свернуть';
-        sheet.style.transform = '';
-      }
-
-      toggleSheetBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        setSheetCollapsed(!sheet.classList.contains('collapsed'));
-      });
-
-      function attachSheetSwipe(handleEl) {
-        let startY = 0;
-        let currentY = 0;
-        let dragging = false;
-        let moved = false;
-
-        handleEl.addEventListener('touchstart', (e) => {
-          if (e.target.closest('button')) return;
-          startY = e.touches[0].clientY;
-          currentY = startY;
-          dragging = true;
-          moved = false;
-          sheet.classList.add('dragging');
-        }, { passive: true });
-
-        handleEl.addEventListener('touchmove', (e) => {
-          if (!dragging) return;
-          currentY = e.touches[0].clientY;
-          const dy = currentY - startY;
-          if (Math.abs(dy) > 6) moved = true;
-
-          const isCollapsed = sheet.classList.contains('collapsed');
-          if (!isCollapsed && dy > 0) {
-            sheet.style.transform = `translateY(${Math.min(dy, 260)}px)`;
-          } else if (isCollapsed && dy < 0) {
-            sheet.style.transform = `translateY(${Math.max(dy, -120)}px)`;
-          }
-        }, { passive: true });
-
-        handleEl.addEventListener('touchend', () => {
-          if (!dragging) return;
-          dragging = false;
-          sheet.classList.remove('dragging');
-          const dy = currentY - startY;
-          const isCollapsed = sheet.classList.contains('collapsed');
-
-          if (!moved) {
-            setSheetCollapsed(!isCollapsed);
-            return;
-          }
-          if (!isCollapsed && dy > 38) {
-            setSheetCollapsed(true);
-          } else if (isCollapsed && dy < -32) {
-            setSheetCollapsed(false);
-          } else {
-            sheet.style.transform = '';
-          }
-        });
-      }
-
-      attachSheetSwipe(sheetHeader);
-      attachSheetSwipe(telemetryBar);
-
-      // ==========================================
-      // 4. ПЕРЕКЛЮЧАТЕЛЬ КОЛЬЦЕВОЙ / ОТ ТОЧКИ К ТОЧКЕ
-      // ==========================================
-      const topoBtns = document.querySelectorAll('.topo-btn');
-      const p2pBar = document.getElementById('p2pBar');
-      const selectStartBtn = document.getElementById('selectStartBtn');
-      const selectFinishBtn = document.getElementById('selectFinishBtn');
-      const clearFinishBtn = document.getElementById('clearFinishBtn');
-
-      function updateP2PLabels() {
-        const sLbl = document.getElementById('startCoordLabel');
-        const fLbl = document.getElementById('finishCoordLabel');
-
-        if (state.startLatLng) {
-          sLbl.textContent = `${state.startLatLng[0].toFixed(4)}, ${state.startLatLng[1].toFixed(4)}`;
-        } else {
-          sLbl.textContent = 'Моя геопозиция';
-        }
-
-        if (state.manualFinish && state.finishLatLng) {
-          fLbl.textContent = `${state.finishLatLng[0].toFixed(4)}, ${state.finishLatLng[1].toFixed(4)}`;
-          clearFinishBtn.style.display = 'inline-block';
-        } else {
-          fLbl.textContent = 'Авто (по времени)';
-          clearFinishBtn.style.display = 'none';
-        }
-
-        selectStartBtn.classList.toggle('selecting', state.pinSelectTarget === 'start');
-        selectFinishBtn.classList.toggle('selecting', state.pinSelectTarget === 'finish');
-      }
-
-      topoBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.topology = btn.dataset.topo;
-          topoBtns.forEach(b => b.classList.toggle('active', b.dataset.topo === state.topology));
-          p2pBar.classList.toggle('visible', state.topology === 'p2p');
-
-          if (state.topology === 'loop') {
-            state.pinSelectTarget = 'start';
-            if (finishMarker) {
-              map.removeLayer(finishMarker);
-              finishMarker = null;
-            }
-          } else {
-            state.pinSelectTarget = state.manualFinish ? 'auto' : 'finish';
-            updateP2PLabels();
-            showToast('Тапни по карте, чтобы поставить точку Финиша Б (или жми Маршрут для авто-выбора)');
-          }
-        });
-      });
-
-      selectStartBtn.addEventListener('click', () => {
-        state.pinSelectTarget = 'start';
-        updateP2PLabels();
-        showToast('Тапни по карте, чтобы переставить Старт А');
-      });
-
-      selectFinishBtn.addEventListener('click', (e) => {
-        if (e.target === clearFinishBtn) return;
-        state.pinSelectTarget = 'finish';
-        updateP2PLabels();
-        showToast('Тапни по карте, чтобы поставить Финиш Б');
-      });
-
-      clearFinishBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        state.manualFinish = false;
-        state.finishLatLng = null;
-        if (finishMarker) {
-          map.removeLayer(finishMarker);
-          finishMarker = null;
-        }
-        state.pinSelectTarget = 'finish';
-        updateP2PLabels();
-        showToast('Финиш Б сброшен — точка подберётся автоматически по времени');
-      });
-
-      // ==========================================
-      // 5. ВЕРТИКАЛЬНЫЙ БАРАБАН ВРЕМЕНИ
-      // ==========================================
-      const ITEM_HEIGHT = 38;
-      const hoursList = [0, 1, 2, 3, 4, 5];
-      const minsList = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
-
-      function buildVerticalWheel(containerEl, values, padZero, initialVal, onChange) {
-        containerEl.innerHTML = '';
-        values.forEach((val, idx) => {
-          const div = document.createElement('div');
-          div.className = 'wheel-item';
-          div.textContent = padZero ? String(val).padStart(2, '0') : String(val);
-          div.addEventListener('click', () => {
-            containerEl.scrollTo({ top: idx * ITEM_HEIGHT, behavior: 'smooth' });
-          });
-          containerEl.appendChild(div);
-        });
-
-        let lastIdx = -1;
-        function apply3D() {
-          const scrollTop = containerEl.scrollTop;
-          const activeIdx = Math.max(0, Math.min(values.length - 1, Math.round(scrollTop / ITEM_HEIGHT)));
-
-          if (activeIdx !== lastIdx) {
-            if (lastIdx !== -1 && navigator.vibrate) {
-              try { navigator.vibrate(4); } catch (_) {}
-            }
-            lastIdx = activeIdx;
-            onChange(values[activeIdx]);
-            updateMiniSummary();
-          }
-
-          const items = containerEl.children;
-          for (let i = 0; i < items.length; i++) {
-            const offset = (i * ITEM_HEIGHT - scrollTop) / ITEM_HEIGHT;
-            const clamped = Math.max(-1.6, Math.min(1.6, offset));
-            items[i].style.transform = `rotateX(${-clamped * 28}deg) scale(${1 - Math.abs(clamped) * 0.16})`;
-            items[i].style.opacity = Math.max(0.22, 1 - Math.abs(clamped) * 0.55);
-            items[i].classList.toggle('selected', i === activeIdx);
-          }
-        }
-
-        containerEl.addEventListener('scroll', () => requestAnimationFrame(apply3D), { passive: true });
-        const startIdx = Math.max(0, values.indexOf(initialVal));
-        containerEl.scrollTop = startIdx * ITEM_HEIGHT;
-        requestAnimationFrame(apply3D);
-      }
-
-      const hoursWheel = document.getElementById('hoursWheel');
-      const minsWheel = document.getElementById('minsWheel');
-
-      buildVerticalWheel(hoursWheel, hoursList, false, state.hours, (v) => { state.hours = v; syncPresetHighlight(); });
-      buildVerticalWheel(minsWheel, minsList, true, state.minutes, (v) => { state.minutes = v; syncPresetHighlight(); });
-
-      function setWheelTime(h, m) {
-        const hIdx = hoursList.indexOf(h);
-        const mIdx = minsList.indexOf(m);
-        if (hIdx >= 0) hoursWheel.scrollTo({ top: hIdx * ITEM_HEIGHT, behavior: 'smooth' });
-        if (mIdx >= 0) minsWheel.scrollTo({ top: mIdx * ITEM_HEIGHT, behavior: 'smooth' });
-      }
-
-      function updateMiniSummary() {
-        const totalMin = state.hours * 60 + state.minutes;
-        const estKm = ((totalMin / 60) * state.paceKmh).toFixed(1);
-        document.getElementById('miniSummary').textContent =
-          `${state.hours}ч ${String(state.minutes).padStart(2, '0')}м • ~${estKm} км`;
-      }
-      updateMiniSummary();
-
-      const presetChips = document.querySelectorAll('.preset-chip');
-      function syncPresetHighlight() {
-        presetChips.forEach(chip => {
-          const ch = Number(chip.dataset.h);
-          const cm = Number(chip.dataset.m);
-          chip.classList.toggle('active', ch === state.hours && cm === state.minutes);
-        });
-      }
-      presetChips.forEach(chip => {
-        chip.addEventListener('click', () => {
-          setWheelTime(Number(chip.dataset.h), Number(chip.dataset.m));
-        });
-      });
-      syncPresetHighlight();
-
-      // ==========================================
-      // 6. БЕСКОНЕЧНЫЙ ГОРИЗОНТАЛЬНЫЙ БАРАБАН СКОРОСТИ (3.0 - 6.0 км/ч)
-      // ==========================================
-      const SPEED_ITEM_W = 58;
-      const speedValues = [];
-      for (let v = 30; v <= 60; v++) {
-        speedValues.push(Number((v / 10).toFixed(1)));
-      }
-      const CYCLES = 5;
-
-      function buildInfiniteSpeedWheel() {
-        const scroller = document.getElementById('speedWheel');
-        scroller.innerHTML = '';
-
-        for (let c = 0; c < CYCLES; c++) {
-          speedValues.forEach((val, idx) => {
-            const div = document.createElement('div');
-            div.className = 'speed-item';
-            div.textContent = val.toFixed(1);
-            div.dataset.val = val;
-            div.addEventListener('click', () => {
-              const centerOffset = (scroller.clientWidth - SPEED_ITEM_W) / 2;
-              const targetLeft = (c * speedValues.length + idx) * SPEED_ITEM_W - centerOffset;
-              scroller.scrollTo({ left: targetLeft, behavior: 'smooth' });
-            });
-            scroller.appendChild(div);
-          });
-        }
-
-        const cyclePx = speedValues.length * SPEED_ITEM_W;
-        let lastGlobalIdx = -1;
-        let isJumping = false;
-
-        function updateSpeed3D() {
-          const centerOffset = (scroller.clientWidth - SPEED_ITEM_W) / 2;
-          const scrollLeft = scroller.scrollLeft;
-
-          if (!isJumping) {
-            if (scrollLeft < cyclePx * 1.1) {
-              isJumping = true;
-              scroller.scrollLeft = scrollLeft + cyclePx * 2;
-              isJumping = false;
-            } else if (scrollLeft > cyclePx * 3.2) {
-              isJumping = true;
-              scroller.scrollLeft = scrollLeft - cyclePx * 2;
-              isJumping = false;
-            }
-          }
-
-          const currentLeft = scroller.scrollLeft;
-          const centerIndex = Math.round((currentLeft + centerOffset) / SPEED_ITEM_W);
-          const items = scroller.children;
-
-          if (centerIndex >= 0 && centerIndex < items.length) {
-            if (centerIndex !== lastGlobalIdx) {
-              if (lastGlobalIdx !== -1 && navigator.vibrate) {
-                try { navigator.vibrate(4); } catch (_) {}
-              }
-              lastGlobalIdx = centerIndex;
-              state.paceKmh = parseFloat(items[centerIndex].dataset.val);
-              updateMiniSummary();
-            }
-          }
-
-          for (let i = 0; i < items.length; i++) {
-            const itemCenter = i * SPEED_ITEM_W + SPEED_ITEM_W / 2;
-            const viewCenter = currentLeft + scroller.clientWidth / 2;
-            const distUnits = (itemCenter - viewCenter) / SPEED_ITEM_W;
-            if (Math.abs(distUnits) > 4.5) continue;
-
-            const clamped = Math.max(-2.6, Math.min(2.6, distUnits));
-            const rotY = clamped * 24;
-            const scale = 1 - Math.abs(clamped) * 0.12;
-            const opacity = Math.max(0.22, 1 - Math.abs(clamped) * 0.34);
-
-            items[i].style.transform = `rotateY(${rotY}deg) scale(${scale})`;
-            items[i].style.opacity = opacity;
-            items[i].classList.toggle('selected', i === centerIndex);
-          }
-        }
-
-        scroller.addEventListener('scroll', () => requestAnimationFrame(updateSpeed3D), { passive: true });
-
-        requestAnimationFrame(() => {
-          const initialIdx = speedValues.indexOf(state.paceKmh);
-          const centerOffset = (scroller.clientWidth - SPEED_ITEM_W) / 2;
-          scroller.scrollLeft = (2 * speedValues.length + Math.max(0, initialIdx)) * SPEED_ITEM_W - centerOffset;
-          updateSpeed3D();
-        });
-      }
-
-      buildInfiniteSpeedWheel();
-
-      // ==========================================
-      // 7. ВЫБОР ДО 2 ИЗ 3 ФИЛЬТРОВ И ДИНАМИЧЕСКАЯ МЕТРИКА
-      // ==========================================
-      const modeButtons = document.querySelectorAll('.mode-btn');
-
-      function syncFilterUI() {
-        modeButtons.forEach(btn => {
-          btn.classList.toggle('active', state.activeModes.includes(btn.dataset.mode));
-        });
-        document.getElementById('activeFiltersCount').textContent = `${state.activeModes.length} / 2`;
-        updateDynamicTelemetryCell();
-      }
-
-      modeButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-          const mode = btn.dataset.mode;
-          const idx = state.activeModes.indexOf(mode);
-
-          if (idx !== -1) {
-            if (state.activeModes.length === 1) {
-              showToast('Должен остаться хотя бы 1 режим');
-              return;
-            }
-            state.activeModes.splice(idx, 1);
-          } else {
-            if (state.activeModes.length >= 2) {
-              state.activeModes.shift();
-            }
-            state.activeModes.push(mode);
-          }
-          syncFilterUI();
-        });
-      });
-
-      function updateDynamicTelemetryCell() {
-        const lblEl = document.getElementById('statDynamicLbl');
-        const valEl = document.getElementById('statDynamic');
-        const hasQuiet = state.activeModes.includes('quiet');
-        const hasLandmarks = state.activeModes.includes('landmarks');
-        const hasExplore = state.activeModes.includes('explore');
-
-        if (hasQuiet && hasLandmarks) {
-          lblEl.textContent = 'Тротуары • Места';
-          valEl.textContent = `${state.sidewalkScore}% • ${state.poiCount} 🚩`;
-        } else if (hasQuiet && hasExplore) {
-          lblEl.textContent = 'Тротуары • Тишина';
-          valEl.textContent = `${state.sidewalkScore}% • ${state.quietScore}%`;
-        } else if (hasLandmarks && hasExplore) {
-          lblEl.textContent = 'Места • Тротуары';
-          valEl.textContent = `${state.poiCount} 🚩 • ${state.sidewalkScore}%`;
-        } else if (hasLandmarks) {
-          lblEl.textContent = 'Памятники • Тротуары';
-          valEl.textContent = `${state.poiCount} 🚩 • ${state.sidewalkScore}%`;
-        } else if (hasExplore) {
-          lblEl.textContent = 'Новизна • Тротуары';
-          valEl.textContent = `${state.noveltyScore}% • ${state.sidewalkScore}%`;
-        } else {
-          lblEl.textContent = 'Тротуары • Тишина';
-          valEl.textContent = `${state.sidewalkScore}% • ${state.quietScore}%`;
-        }
-      }
-
-      syncFilterUI();
-
-      // ==========================================
-      // 8. ИНИЦИАЛИЗАЦИЯ КАРТЫ И ЛОКАЛЬНОГО КЭША
-      // ==========================================
-      const defaultCenter = [46.9792, 18.9355];
-      const map = L.map('map', {
-        center: defaultCenter,
-        zoom: 14,
-        zoomControl: false
-      });
-
-      const OfflineDarkTiles = L.TileLayer.extend({
-        createTile: function (coords, done) {
-          const tile = document.createElement('img');
-          tile.alt = '';
-          tile.setAttribute('role', 'presentation');
-          const url = this.getTileUrl(coords);
-
-          if ('caches' in window) {
-            caches.open(TILE_CACHE_NAME).then(cache => cache.match(url)).then(cachedResp => {
-              if (cachedResp) {
-                return cachedResp.blob().then(blob => {
-                  const objUrl = URL.createObjectURL(blob);
-                  tile.onload = () => { URL.revokeObjectURL(objUrl); done(null, tile); };
-                  tile.onerror = () => { tile.src = url; };
-                  tile.src = objUrl;
-                });
-              } else {
-                tile.onload = () => done(null, tile);
-                tile.onerror = (e) => done(e, tile);
-                tile.src = url;
-              }
-            }).catch(() => {
-              tile.onload = () => done(null, tile);
-              tile.onerror = (e) => done(e, tile);
-              tile.src = url;
-            });
-          } else {
-            tile.onload = () => done(null, tile);
-            tile.onerror = (e) => done(e, tile);
-            tile.src = url;
-          }
-          return tile;
-        }
-      });
-
-      const baseTileUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
-      const refTileUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
-
-      new OfflineDarkTiles(baseTileUrl, {
-        maxZoom: 16,
-        attribution: '&copy; Esri, OpenStreetMap'
-      }).addTo(map);
-
-      new OfflineDarkTiles(refTileUrl, {
-        maxZoom: 16,
-        pane: 'overlayPane'
-      }).addTo(map);
-
-      let startMarker = null;
-      let finishMarker = null;
-      let userArrowMarker = null;
-      let userAccuracyCircle = null;
-      let routePolyline = null;
-      let routeGlowPolyline = null;
-      let walkedPolyline = null;
-      let returnVectorLine = null;
-      let kmMarkers = [];
-      let flagMarkers = [];
-
-      function setStartPoint(lat, lng, pan = false) {
-        state.startLatLng = [lat, lng];
-        if (!startMarker) {
-          const icon = L.divIcon({
-            className: '',
-            html: '<div class="start-pin">А</div>',
-            iconSize: [26, 26],
-            iconAnchor: [13, 13]
-          });
-          startMarker = L.marker([lat, lng], { icon, draggable: true }).addTo(map);
-          startMarker.on('dragend', () => {
-            const pos = startMarker.getLatLng();
-            state.startLatLng = [pos.lat, pos.lng];
-            updateStatus(`Старт А: ${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)}`);
-            updateP2PLabels();
-          });
-        } else {
-          startMarker.setLatLng([lat, lng]);
-        }
-        if (pan) map.setView([lat, lng], Math.max(map.getZoom(), 15));
-        updateStatus(`Старт А: ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
-        updateP2PLabels();
-      }
-
-      function setFinishPoint(lat, lng, isManual = true) {
-        state.finishLatLng = [lat, lng];
-        state.manualFinish = isManual;
-        if (!finishMarker) {
-          const icon = L.divIcon({
-            className: '',
-            html: '<div class="finish-pin">Б</div>',
-            iconSize: [26, 26],
-            iconAnchor: [13, 13]
-          });
-          finishMarker = L.marker([lat, lng], { icon, draggable: true }).addTo(map);
-          finishMarker.on('dragend', () => {
-            const pos = finishMarker.getLatLng();
-            state.finishLatLng = [pos.lat, pos.lng];
-            state.manualFinish = true;
-            updateP2PLabels();
-            showToast('Точка Финиша Б перемещена');
-          });
-        } else {
-          finishMarker.setLatLng([lat, lng]);
-        }
-        updateP2PLabels();
-      }
-
-      map.on('click', (e) => {
-        if (state.tripActive) return;
-
-        if (state.topology === 'p2p') {
-          if (state.pinSelectTarget === 'finish' || (!state.manualFinish && state.startLatLng)) {
-            setFinishPoint(e.latlng.lat, e.latlng.lng, true);
-            state.pinSelectTarget = 'auto';
-            updateP2PLabels();
-            showToast('Точка Финиша Б установлена');
-          } else {
-            setStartPoint(e.latlng.lat, e.latlng.lng, false);
-            state.pinSelectTarget = 'finish';
-            updateP2PLabels();
-            showToast('Точка Старта А переставлена');
-          }
-        } else {
-          setStartPoint(e.latlng.lat, e.latlng.lng, false);
-          showToast('Точка старта переставлена');
-        }
-      });
-
-      // ==========================================
-      // 9. ИНТЕРАКТИВНАЯ СТРЕЛКА GPS + ОБНОВЛЕНИЕ КАЖДЫЕ 10 СЕКУНД
-      // ==========================================
-      let firstGpsLock = true;
-
-      function createArrowIcon(deg) {
-        return L.divIcon({
-          className: '',
-          html: `
-            <div class="gps-arrow-wrap" title="Моя геопозиция (нажми для меню)">
-              <div class="gps-arrow-pulse"></div>
-              <svg class="gps-arrow-svg" style="transform: rotate(${deg}deg);" viewBox="0 0 32 32">
-                <polygon points="16,3 27,27 16,21 5,27" fill="#00d9f5" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
-              </svg>
-            </div>
-          `,
-          iconSize: [38, 38],
-          iconAnchor: [19, 19]
-        });
-      }
-
-      function getCompassDirRu(deg) {
-        const dirs = ['С', 'СВ', 'В', 'ЮВ', 'Ю', 'ЮЗ', 'З', 'СЗ'];
-        return dirs[Math.round(deg / 45) % 8];
-      }
-
-      function buildUserPopupHtml() {
-        if (!state.liveUserLatLng) return 'Определение координат...';
-        const [lat, lng] = state.liveUserLatLng;
-        const acc = state.gpsAccuracy ? `±${Math.round(state.gpsAccuracy)} м` : '—';
-        const dir = `${Math.round(state.headingDeg)}° (${getCompassDirRu(state.headingDeg)})`;
-        return `
-          <div class="gps-popup-title">📍 Моё местоположение</div>
-          <div class="gps-popup-meta">
-            Координаты: ${lat.toFixed(5)}, ${lng.toFixed(5)}<br/>
-            Точность: ${acc} • Курс: ${dir}
-          </div>
-          <div class="gps-popup-actions">
-            <button class="gps-popup-btn" onclick="window.__driftSetStartHere()">Старт отсюда</button>
-            <button class="gps-popup-btn secondary" onclick="window.__driftToggleFollow()">
-              ${state.followUser ? 'Слежение: ВКЛ' : 'Слежение: ВЫКЛ'}
-            </button>
-          </div>
-        `;
-      }
-
-      window.__driftSetStartHere = () => {
-        if (!state.liveUserLatLng) return;
-        setStartPoint(state.liveUserLatLng[0], state.liveUserLatLng[1], true);
-        if (userArrowMarker) userArrowMarker.closePopup();
-        showToast('Старт А установлен на твою текущую позицию');
-      };
-
-      window.__driftToggleFollow = () => {
-        state.followUser = !state.followUser;
-        if (state.followUser && state.liveUserLatLng) {
-          map.flyTo(state.liveUserLatLng, Math.max(map.getZoom(), 16));
-        }
-        if (userArrowMarker) {
-          userArrowMarker.setPopupContent(buildUserPopupHtml());
-        }
-        showToast(state.followUser ? 'Камера следует за стрелкой' : 'Свободный обзор карты');
-      };
-
-      // Живой компас телефона (если браузер отдаёт ориентацию)
-      window.addEventListener('deviceorientation', (e) => {
-        let compass = null;
-        if (typeof e.webkitCompassHeading === 'number') {
-          compass = e.webkitCompassHeading;
-        } else if (e.alpha !== null && e.absolute) {
-          compass = (360 - e.alpha) % 360;
-        }
-        if (compass !== null && !isNaN(compass)) {
-          state.headingDeg = compass;
-          if (userArrowMarker) {
-            const svg = userArrowMarker.getElement()?.querySelector('.gps-arrow-svg');
-            if (svg) svg.style.transform = `rotate(${compass}deg)`;
-          }
-        }
-      }, true);
-
-      function computeBearingDeg(lat1, lon1, lat2, lon2) {
-        const toRad = x => x * Math.PI / 180;
-        const toDeg = x => x * 180 / Math.PI;
-        const dLon = toRad(lon2 - lon1);
-        const y = Math.sin(dLon) * Math.cos(toRad(lat2));
-        const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
-                  Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(dLon);
-        return (toDeg(Math.atan2(y, x)) + 360) % 360;
-      }
-
-      function handleGpsSuccess(pos) {
-        const { latitude, longitude, accuracy, heading } = pos.coords;
-        const newPt = [latitude, longitude];
-        state.gpsAccuracy = accuracy;
-
-        if (state.liveUserLatLng) {
-          const movedDist = haversineMeters(
-            state.liveUserLatLng[0], state.liveUserLatLng[1],
-            latitude, longitude
-          );
-          if (typeof heading === 'number' && !isNaN(heading) && heading >= 0) {
-            state.headingDeg = heading;
-          } else if (movedDist > 3) {
-            state.headingDeg = computeBearingDeg(
-              state.liveUserLatLng[0], state.liveUserLatLng[1],
-              latitude, longitude
-            );
-          }
-
-          if (state.tripActive && movedDist > 2.5 && movedDist < 600) {
-            state.tripDistanceMeters += movedDist;
-            state.tripTrackCoords.push(newPt);
-            updateTripUI();
-          }
-        }
-
-        state.liveUserLatLng = newPt;
-
-        if (!userAccuracyCircle) {
-          userAccuracyCircle = L.circle(newPt, {
-            radius: Math.min(accuracy, 80),
-            color: '#00d9f5',
-            weight: 1,
-            fillColor: '#00d9f5',
-            fillOpacity: 0.08,
-            interactive: false
-          }).addTo(map);
-        } else {
-          userAccuracyCircle.setLatLng(newPt);
-          userAccuracyCircle.setRadius(Math.min(accuracy, 80));
-        }
-
-        if (!userArrowMarker) {
-          userArrowMarker = L.marker(newPt, {
-            icon: createArrowIcon(state.headingDeg),
-            zIndexOffset: 1200,
-            interactive: true
-          }).addTo(map);
-
-          userArrowMarker.bindPopup(buildUserPopupHtml(), { offset: [0, -14] });
-          userArrowMarker.on('click', () => {
-            userArrowMarker.setPopupContent(buildUserPopupHtml());
-            userArrowMarker.openPopup();
-            map.flyTo(state.liveUserLatLng, Math.max(map.getZoom(), 16));
-          });
-        } else {
-          userArrowMarker.setLatLng(newPt);
-          userArrowMarker.setIcon(createArrowIcon(state.headingDeg));
-          if (userArrowMarker.isPopupOpen()) {
-            userArrowMarker.setPopupContent(buildUserPopupHtml());
-          }
-        }
-
-        if (state.followUser) {
-          map.panTo(newPt);
-        }
-
-        document.getElementById('gpsDot').classList.remove('warn');
-
-        if (firstGpsLock) {
-          firstGpsLock = false;
-          setStartPoint(latitude, longitude, true);
-        }
-        updateStatus(`GPS активен (±${Math.round(accuracy)}м)`);
-        checkOffRouteVector(latitude, longitude);
-      }
-
-      function pollGpsOnce(manual = false) {
-        if (!('geolocation' in navigator)) {
-          updateStatus('GPS недоступен — тапни на карту');
-          return;
-        }
-        state.gpsCountdown = GPS_POLL_SECONDS;
-        document.getElementById('gpsTimerBadge').textContent = 'GPS ...';
-
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            handleGpsSuccess(pos);
-            if (manual) {
-              state.followUser = true;
-              map.flyTo([pos.coords.latitude, pos.coords.longitude], 16);
-              if (!state.tripActive) {
-                setStartPoint(pos.coords.latitude, pos.coords.longitude, false);
-              }
-              showToast('Позиция обновлена, камера на тебе');
-            }
-          },
-          () => {
-            navigator.geolocation.getCurrentPosition(
-              (pos) => {
-                handleGpsSuccess(pos);
-                if (manual) {
-                  map.flyTo([pos.coords.latitude, pos.coords.longitude], 16);
-                  showToast('Позиция обновлена');
-                }
-              },
-              () => {
-                document.getElementById('gpsDot').classList.add('warn');
-                if (!state.startLatLng) {
-                  updateStatus('Нет GPS — тапни по карте для старта');
-                }
-                if (manual) showToast('Не удалось поймать GPS. Тапни по карте.');
-              },
-              { enableHighAccuracy: false, timeout: 6000, maximumAge: 10000 }
-            );
-          },
-          { enableHighAccuracy: true, timeout: 6000, maximumAge: 5000 }
-        );
-      }
-
-      // Первый запрос при старте + автообновление строго каждые 10 секунд
-      pollGpsOnce(false);
-      setInterval(() => {
-        state.gpsCountdown--;
-        if (state.gpsCountdown <= 0) {
-          pollGpsOnce(false);
-        } else {
-          document.getElementById('gpsTimerBadge').textContent = `GPS ${state.gpsCountdown}с`;
-        }
-      }, 1000);
-
-      document.getElementById('locateBtn').addEventListener('click', () => {
-        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-          DeviceOrientationEvent.requestPermission().catch(() => {});
-        }
-        pollGpsOnce(true);
-      });
-
-      function checkOffRouteVector(lat, lng) {
-        if (!state.routeCoords || state.routeCoords.length < 2) return;
-        let minDist = Infinity;
-        let closestPt = null;
-
-        for (let i = 0; i < state.routeCoords.length; i += 2) {
-          const pt = state.routeCoords[i];
-          const d = haversineMeters(lat, lng, pt[0], pt[1]);
-          if (d < minDist) {
-            minDist = d;
-            closestPt = pt;
-          }
-        }
-
-        const routeStatusEl = document.getElementById('tripRouteStatus');
-        if (minDist > 65 && closestPt) {
-          if (routeStatusEl) {
-            routeStatusEl.style.color = '#ffb800';
-            routeStatusEl.textContent = `⚠️ В стороне на ${Math.round(minDist)}м`;
-          }
-          if (!returnVectorLine) {
-            returnVectorLine = L.polyline([[lat, lng], closestPt], {
-              color: '#ffb800',
-              weight: 3,
-              dashArray: '6, 8'
-            }).addTo(map);
-          } else {
-            returnVectorLine.setLatLngs([[lat, lng], closestPt]);
-          }
-        } else {
-          if (routeStatusEl) {
-            routeStatusEl.style.color = '#00f5a0';
-            routeStatusEl.textContent = '✓ На маршруте';
-          }
-          if (returnVectorLine) {
-            map.removeLayer(returnVectorLine);
-            returnVectorLine = null;
-          }
-        }
-      }
-
-      // Не гасить экран
-      document.getElementById('wakeLockBtn').addEventListener('click', async () => {
-        const btn = document.getElementById('wakeLockBtn');
-        if (!('wakeLock' in navigator)) {
-          showToast('Браузер не поддерживает удержание экрана');
-          return;
-        }
-        try {
-          if (!state.wakeLock) {
-            state.wakeLock = await navigator.wakeLock.request('screen');
-            btn.classList.add('active');
-            showToast('Экран не будет гаснуть');
-            state.wakeLock.addEventListener('release', () => {
-              state.wakeLock = null;
-              btn.classList.remove('active');
-            });
-          } else {
-            await state.wakeLock.release();
-            state.wakeLock = null;
-            btn.classList.remove('active');
-            showToast('Автоблокировка экрана включена');
-          }
-        } catch (_) {
-          showToast('Не удалось заблокировать сон экрана');
-        }
-      });
-
-      // ==========================================
-      // 10. РЕЖИМ АКТИВНОГО ТРИПА (СМЕНА ИНТЕРФЕЙСА ПРИ СТАРТЕ)
-      // ==========================================
-      const tripBtn = document.getElementById('tripBtn');
-      const setupControls = document.getElementById('setupControls');
-      const activeTripView = document.getElementById('activeTripView');
-      const finishTripBtn = document.getElementById('finishTripBtn');
-      const tripCenterMeBtn = document.getElementById('tripCenterMeBtn');
-      let tripTimerInterval = null;
-
-      function updateTripUI() {
-        if (!state.tripActive) return;
-        const elapsedSec = Math.max(1, Math.floor((Date.now() - state.tripStartTime) / 1000));
-        const mm = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
-        const ss = String(elapsedSec % 60).padStart(2, '0');
-
-        const walkedKm = state.tripDistanceMeters / 1000;
-        const remainMeters = Math.max(0, state.distanceMeters - state.tripDistanceMeters);
-        const currentPace = elapsedSec > 15 ? (walkedKm / (elapsedSec / 3600)) : state.paceKmh;
-
-        document.getElementById('tripElapsed').textContent = `${mm}:${ss}`;
-        document.getElementById('tripWalked').textContent = `${walkedKm.toFixed(2)} км`;
-        document.getElementById('tripRemaining').textContent = `${(remainMeters / 1000).toFixed(2)} км`;
-        document.getElementById('tripLivePace').textContent = `Темп: ${currentPace.toFixed(1)} км/ч`;
-        document.getElementById('miniSummary').textContent = `В пути ${mm}:${ss} • ${walkedKm.toFixed(2)} км`;
-
-        if (state.tripTrackCoords.length > 1) {
-          if (!walkedPolyline) {
-            walkedPolyline = L.polyline(state.tripTrackCoords, {
-              color: '#00d9f5',
-              weight: 4,
-              opacity: 0.95
-            }).addTo(map);
-          } else {
-            walkedPolyline.setLatLngs(state.tripTrackCoords);
-          }
-        }
-      }
-
-      tripBtn.addEventListener('click', () => {
-        state.tripActive = true;
-        state.tripStartTime = Date.now();
-        state.tripDistanceMeters = 0;
-        state.tripTrackCoords = state.liveUserLatLng ? [state.liveUserLatLng] : [];
-        state.followUser = true;
-
-        if (walkedPolyline) {
-          map.removeLayer(walkedPolyline);
-          walkedPolyline = null;
-        }
-
-        // Прячем выбор времени, скорости и настроек — включаем экран активного трипа
-        setupControls.style.display = 'none';
-        telemetryBar.classList.remove('visible');
-        activeTripView.classList.add('visible');
-        document.getElementById('tripTypeBadge').textContent =
-          state.topology === 'p2p' ? 'ОТ ТОЧКИ К ТОЧКЕ' : 'КОЛЬЦЕВОЙ';
-
-        setSheetCollapsed(false);
-        pollGpsOnce(false);
-        updateTripUI();
-        tripTimerInterval = setInterval(updateTripUI, 1000);
-        showToast('Путь начат! GPS обновляется каждые 10 секунд');
-      });
-
-      tripCenterMeBtn.addEventListener('click', () => {
-        state.followUser = true;
-        if (state.liveUserLatLng) {
-          map.flyTo(state.liveUserLatLng, 16);
-        } else {
-          pollGpsOnce(true);
-        }
-      });
-
-      finishTripBtn.addEventListener('click', () => {
-        state.tripActive = false;
-        state.followUser = false;
-        clearInterval(tripTimerInterval);
-
-        // Возвращаем обычный интерфейс настройки
-        activeTripView.classList.remove('visible');
-        setupControls.style.display = 'block';
-        if (state.routeCoords.length > 1) {
-          telemetryBar.classList.add('visible');
-        }
-        updateMiniSummary();
-
-        const totalMin = Math.max(1, Math.round((Date.now() - state.tripStartTime) / 60000));
-        const walkedKm = (state.tripDistanceMeters / 1000).toFixed(2);
-        showToast(`Трип завершён: пройдено ${walkedKm} км за ${totalMin} мин`, 4500);
-      });
-
-      // ==========================================
-      // 11. ГЕОМЕТРИЯ, КИЛОМЕТРОВЫЕ ОТМЕТКИ И ФИЛЬТР ТРОТУАРОВ
-      // ==========================================
-      function haversineMeters(lat1, lon1, lat2, lon2) {
-        const R = 6371000;
-        const toRad = x => x * Math.PI / 180;
-        const dLat = toRad(lat2 - lat1);
-        const dLon = toRad(lon2 - lon1);
-        const a = Math.sin(dLat / 2) ** 2 +
-                  Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-        return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      }
-
-      function destinationPoint(lat, lng, distMeters, bearingRad) {
-        const R = 6371000;
-        const toRad = x => x * Math.PI / 180;
-        const toDeg = x => x * 180 / Math.PI;
-        const lat1 = toRad(lat);
-        const lon1 = toRad(lng);
-        const ad = distMeters / R;
-
-        const lat2 = Math.asin(
-          Math.sin(lat1) * Math.cos(ad) + Math.cos(lat1) * Math.sin(ad) * Math.cos(bearingRad)
-        );
-        const lon2 = lon1 + Math.atan2(
-          Math.sin(bearingRad) * Math.sin(ad) * Math.cos(lat1),
-          Math.cos(ad) - Math.sin(lat1) * Math.sin(lat2)
-        );
-        return [toDeg(lat2), toDeg(lon2)];
-      }
-
-      // Расстановка меток "1 км", "2 км", "3 км"... в стиле Apple Fitness
-      function placeKilometerMarkers(coords) {
-        kmMarkers.forEach(m => map.removeLayer(m));
-        kmMarkers = [];
-        if (!coords || coords.length < 2) return;
-
-        let accum = 0;
-        let nextKm = 1;
-
-        for (let i = 1; i < coords.length; i++) {
-          const p1 = coords[i - 1];
-          const p2 = coords[i];
-          const seg = haversineMeters(p1[0], p1[1], p2[0], p2[1]);
-
-          while (accum + seg >= nextKm * 1000) {
-            const remain = nextKm * 1000 - accum;
-            const ratio = seg > 0 ? remain / seg : 0;
-            const lat = p1[0] + (p2[0] - p1[0]) * ratio;
-            const lng = p1[1] + (p2[1] - p1[1]) * ratio;
-
-            const icon = L.divIcon({
-              className: '',
-              html: `<div class="km-pill">${nextKm} км</div>`,
-              iconSize: [42, 20],
-              iconAnchor: [21, 10]
-            });
-            const m = L.marker([lat, lng], { icon, interactive: false }).addTo(map);
-            kmMarkers.push(m);
-            nextKm++;
-          }
-          accum += seg;
-        }
-      }
-
-      // Перевод текста на русский
-      async function translateToRussian(text) {
-        if (!text) return '';
-        const cyrCount = (text.match(/[а-яА-ЯёЁ]/g) || []).length;
-        if (cyrCount > text.length * 0.35) return text;
-
-        try {
-          const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ru&dt=t&q=${encodeURIComponent(text.slice(0, 900))}`;
-          const resp = await fetch(url);
-          if (resp.ok) {
-            const data = await resp.json();
-            if (Array.isArray(data) && Array.isArray(data[0])) {
-              return data[0].map(part => part[0]).join('');
-            }
-          }
-        } catch (_) {}
-        return text;
-      }
-
-      function extractHookStory(ruText, tags) {
-        if (!ruText) return '';
-        const sentences = ruText.split(/(?<=[.!?])\s+/).filter(s => s.length > 20);
-        const keywords = /(легенд|скандал|постро|возвед|скульптор|архитектор|полковод|битв|сражен|разруш|открыт|посвящ|в честь|истори|загад|тайн|суд|обвин|перв|уникаль)/i;
-        const hook = sentences.find(s => keywords.test(s));
-        if (hook) return hook;
-
-        const metaParts = [];
-        if (tags.start_date) metaParts.push(`Год создания: ${tags.start_date}`);
-        if (tags.artist_name || tags.architect) metaParts.push(`Автор: ${tags.artist_name || tags.architect}`);
-        if (metaParts.length > 0 && sentences[0]) {
-          return `${metaParts.join(' • ')}. ${sentences[0]}`;
-        }
-        return sentences[0] || ruText;
-      }
-
-      async function loadRussianPoiDetails(poi) {
-        if (poi.loaded) return;
-
-        let ruTitle = poi.ruName || poi.rawName;
-        let extract = poi.rawDesc || '';
-        let photoUrl = null;
-
-        try {
-          if (poi.wikidata) {
-            const wdUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${poi.wikidata}&props=sitelinks|labels|descriptions|claims&languages=ru|en&format=json&origin=*`;
-            const wdResp = await fetch(wdUrl);
-            if (wdResp.ok) {
-              const wdData = await wdResp.json();
-              const ent = wdData.entities?.[poi.wikidata];
-              if (ent) {
-                if (ent.labels?.ru?.value) ruTitle = ent.labels.ru.value;
-                if (ent.descriptions?.ru?.value && !extract) extract = ent.descriptions.ru.value;
-                const ruWikiTitle = ent.sitelinks?.ruwiki?.title;
-                if (ruWikiTitle) {
-                  const sumResp = await fetch(`https://ru.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(ruWikiTitle)}`);
-                  if (sumResp.ok) {
-                    const sum = await sumResp.json();
-                    ruTitle = sum.title || ruTitle;
-                    extract = sum.extract || extract;
-                    photoUrl = sum.thumbnail?.source || sum.originalimage?.source || null;
-                  }
-                }
-              }
-            }
-          }
-
-          if (!extract && poi.wikipedia && poi.wikipedia.includes(':')) {
-            const [lang, pageTitle] = poi.wikipedia.split(':');
-            if (lang === 'ru') {
-              const sumResp = await fetch(`https://ru.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(pageTitle)}`);
-              if (sumResp.ok) {
-                const sum = await sumResp.json();
-                ruTitle = sum.title || ruTitle;
-                extract = sum.extract || extract;
-                photoUrl = photoUrl || sum.thumbnail?.source || null;
-              }
-            } else {
-              const llResp = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(pageTitle)}&prop=langlinks|extracts|pageimages&lllang=ru&exintro=1&explaintext=1&pithumbsize=600&format=json&origin=*`);
-              if (llResp.ok) {
-                const llData = await llResp.json();
-                const pages = Object.values(llData.query?.pages || {});
-                if (pages[0]) {
-                  const ruLink = pages[0].langlinks?.[0]?.['*'];
-                  photoUrl = photoUrl || pages[0].thumbnail?.source || null;
-                  if (ruLink) {
-                    const ruSum = await fetch(`https://ru.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(ruLink)}`);
-                    if (ruSum.ok) {
-                      const s = await ruSum.json();
-                      ruTitle = s.title || ruTitle;
-                      extract = s.extract || extract;
-                      photoUrl = photoUrl || s.thumbnail?.source || null;
-                    }
-                  } else if (pages[0].extract) {
-                    extract = pages[0].extract;
-                  }
-                }
-              }
-            }
-          }
-
-          if (!extract || extract.length < 40) {
-            for (const lang of ['ru', 'en', 'hu']) {
-              const geoUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${poi.lat}|${poi.lng}&ggsradius=250&ggslimit=1&prop=extracts|pageimages&exintro=1&explaintext=1&pithumbsize=600&format=json&origin=*`;
-              const gResp = await fetch(geoUrl);
-              if (!gResp.ok) continue;
-              const gData = await gResp.json();
-              const pages = Object.values(gData.query?.pages || {});
-              if (pages[0] && pages[0].extract) {
-                if (!poi.ruName && lang === 'ru') ruTitle = pages[0].title;
-                extract = pages[0].extract;
-                photoUrl = photoUrl || pages[0].thumbnail?.source || null;
-                break;
-              }
-            }
-          }
-        } catch (_) {}
-
-        const finalTitle = await translateToRussian(ruTitle || poi.categoryRu);
-        let finalDesc = await translateToRussian(extract);
-
-        if (!finalDesc || finalDesc.length < 15) {
-          const details = [];
-          if (poi.tags.start_date) details.push(`Дата постройки/открытия: ${poi.tags.start_date}.`);
-          if (poi.tags.artist_name || poi.tags.architect) details.push(`Автор проекта: ${poi.tags.artist_name || poi.tags.architect}.`);
-          if (poi.tags.material) details.push(`Материал: ${poi.tags.material}.`);
-          if (poi.tags.inscription) details.push(`Надпись на объекте: «${poi.tags.inscription}».`);
-          finalDesc = details.length > 0
-            ? `${poi.categoryRu} на маршруте. ${details.join(' ')}`
-            : `${poi.categoryRu}, отмеченный на карте OpenStreetMap. Удобная точка для короткой остановки на прогулке.`;
-        }
-
-        poi.finalTitle = finalTitle;
-        poi.finalDesc = finalDesc;
-        poi.storyHook = extractHookStory(finalDesc, poi.tags);
-        poi.photoUrl = photoUrl;
-        poi.loaded = true;
-      }
-
-      async function openPoiCard(poi) {
-        const modal = document.getElementById('poiModal');
-        const distFromStart = state.startLatLng
-          ? (haversineMeters(state.startLatLng[0], state.startLatLng[1], poi.lat, poi.lng) / 1000).toFixed(1)
-          : '—';
-
-        document.getElementById('poiBadge').textContent = `${poi.categoryRu.toUpperCase()} • ${distFromStart} КМ ОТ СТАРТА`;
-        document.getElementById('poiTitle').textContent = poi.finalTitle || poi.ruName || poi.rawName;
-        document.getElementById('poiStoryText').textContent = 'Загружаю архивную справку и факты...';
-        document.getElementById('poiDescText').textContent = '';
-
-        const photoEl = document.getElementById('poiPhoto');
-        photoEl.style.display = 'none';
-        modal.classList.add('open');
-
-        await loadRussianPoiDetails(poi);
-
-        document.getElementById('poiTitle').textContent = poi.finalTitle;
-        document.getElementById('poiStoryText').textContent = poi.storyHook;
-        document.getElementById('poiDescText').textContent = poi.finalDesc;
-
-        if (poi.photoUrl) {
-          photoEl.src = poi.photoUrl;
-          photoEl.style.display = 'block';
-        }
-      }
-
-      document.getElementById('closePoiModal').addEventListener('click', () => {
-        document.getElementById('poiModal').classList.remove('open');
-      });
-      document.getElementById('poiModal').addEventListener('click', (e) => {
-        if (e.target.id === 'poiModal') {
-          document.getElementById('poiModal').classList.remove('open');
-        }
-      });
-
-      function translateCategoryTag(tags) {
-        if (tags.historic === 'memorial') return 'Мемориал';
-        if (tags.historic === 'monument') return 'Памятник';
-        if (tags.historic === 'castle' || tags.historic === 'ruins') return 'Исторический объект';
-        if (tags.tourism === 'artwork') return 'Арт-объект / Скульптура';
-        if (tags.tourism === 'viewpoint') return 'Смотровая площадка';
-        if (tags.tourism === 'museum') return 'Музей';
-        if (tags.amenity === 'fountain') return 'Фонтан';
-        if (tags.leisure === 'park') return 'Парк';
-        return 'Достопримечательность';
-      }
-
-      // ==========================================
-      // 12. СБОР ДАННЫХ О ТРОТУАРАХ, ПЕШЕХОДНЫХ ЗОНАХ И ОПАСНЫХ ТРАССАХ
-      // ==========================================
-      async function fetchSidewalkAndAreaData(lat, lng, radiusMeters, modes) {
-        const r = Math.min(Math.round(radiusMeters), 13000);
-        // Запрашиваем реальную геометрию (out geom) тротуаров, пешеходных дорожек И дорог без тротуаров
-        const query = `
-          [out:json][timeout:15];
-          (
-            way["highway"~"^(footway|pedestrian|path|living_street|steps|cycleway)$"](around:${r},${lat},${lng});
-            way["sidewalk"~"^(both|left|right|yes)$"](around:${r},${lat},${lng});
-            way["foot"~"^(yes|designated)$"](around:${r},${lat},${lng});
-            way["highway"~"^(residential|unclassified)$"]["sidewalk"!~"^(no|none)$"](around:${r},${lat},${lng});
-            way["leisure"~"^(park|nature_reserve|garden)$"](around:${r},${lat},${lng});
-            way["highway"~"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link)$"]["sidewalk"~"^(no|none)$"](around:${r},${lat},${lng});
-            way["highway"~"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link)$"][!"sidewalk"]["foot"!~"^(yes|designated)$"](around:${r},${lat},${lng});
-            way["foot"="no"](around:${r},${lat},${lng});
-            node["historic"](around:${r},${lat},${lng});
-            way["historic"](around:${r},${lat},${lng});
-            node["tourism"~"^(artwork|viewpoint|attraction|museum)$"](around:${r},${lat},${lng});
-            way["tourism"~"^(artwork|viewpoint|attraction|museum)$"](around:${r},${lat},${lng});
-            node["amenity"="fountain"](around:${r},${lat},${lng});
-            node["shop"~"^(mall|supermarket|department_store)$"](around:${r},${lat},${lng});
-            node["railway"~"^(station|halt)$"](around:${r},${lat},${lng});
-            node["amenity"~"^(marketplace|bus_station)$"](around:${r},${lat},${lng});
-          );
-          out geom 450;
-        `;
-
-        const endpoints = [
-          'https://overpass-api.de/api/interpreter',
-          'https://overpass.kumi.systems/api/interpreter'
-        ];
-
-        let elements = [];
-        for (const ep of endpoints) {
-          try {
-            const ctrl = new AbortController();
-            const timer = setTimeout(() => ctrl.abort(), 11000);
-            const resp = await fetch(ep, {
-              method: 'POST',
-              body: 'data=' + encodeURIComponent(query),
-              signal: ctrl.signal
-            });
-            clearTimeout(timer);
-            if (!resp.ok) continue;
-            const data = await resp.json();
-            elements = data.elements || [];
-            break;
-          } catch (_) {}
-        }
-
-        const safeSidewalkNodes = [];
-        const noSidewalkPoints = [];
-        const landmarks = [];
-        const avoidCrowds = [];
-
-        for (const el of elements) {
-          const tags = el.tags || {};
-          const geom = el.geometry || [];
-          const elLat = el.lat ?? geom[Math.floor(geom.length / 2)]?.lat;
-          const elLng = el.lon ?? geom[Math.floor(geom.length / 2)]?.lon;
-          if (!elLat || !elLng) continue;
-
-          // 1. Опасные дороги БЕЗ тротуаров (где пешеходу идти нельзя)
-          const isNoSidewalkRoad =
-            tags.foot === 'no' ||
-            /^(no|none)$/.test(tags.sidewalk || '') ||
-            (/^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link)$/.test(tags.highway || '') &&
-             !tags.sidewalk && !/^(yes|designated)$/.test(tags.foot || ''));
-
-          if (isNoSidewalkRoad && geom.length > 0) {
-            for (let i = 0; i < geom.length; i += 2) {
-              noSidewalkPoints.push({ lat: geom[i].lat, lng: geom[i].lon });
-            }
-            continue;
-          }
-
-          // 2. Скопления людей (ТЦ, вокзалы, рынки)
-          const isCrowdHub =
-            (tags.shop && /^(mall|supermarket|department_store)$/.test(tags.shop)) ||
-            (tags.railway && /^(station|halt)$/.test(tags.railway)) ||
-            (tags.amenity && /^(marketplace|bus_station)$/.test(tags.amenity));
-
-          if (isCrowdHub) {
-            avoidCrowds.push({ lat: elLat, lng: elLng });
-            continue;
-          }
-
-          // 3. Безопасные пешеходные пути с тротуарами / дорожками
-          const isDedicatedFootway =
-            /^(footway|pedestrian|path|living_street|steps|cycleway)$/.test(tags.highway || '') ||
-            /^(both|left|right|yes)$/.test(tags.sidewalk || '') ||
-            /^(yes|designated)$/.test(tags.foot || '') ||
-            /^(park|nature_reserve|garden)$/.test(tags.leisure || '');
-
-          const isResidentialWithSidewalk =
-            /^(residential|unclassified)$/.test(tags.highway || '') &&
-            !/^(no|none)$/.test(tags.sidewalk || '');
-
-          if ((isDedicatedFootway || isResidentialWithSidewalk) && geom.length > 0) {
-            let bonus = isDedicatedFootway ? 2.4 : 1.3;
-            if (modes.includes('quiet') && (/^(path|footway)$/.test(tags.highway || '') || tags.leisure)) {
-              bonus += 1.5;
-            }
-            // Берём точки вдоль реальной линии тротуара
-            const step = Math.max(1, Math.floor(geom.length / 4));
-            for (let i = 0; i < geom.length; i += step) {
-              safeSidewalkNodes.push({
-                lat: geom[i].lat,
-                lng: geom[i].lon,
-                bonus,
-                isDedicatedFootway
-              });
-            }
-          }
-
-          // 4. Памятники и арт-объекты
-          const isLandmark = Boolean(
-            tags.historic ||
-            (tags.tourism && /^(artwork|viewpoint|attraction|museum)$/.test(tags.tourism)) ||
-            tags.amenity === 'fountain'
-          );
-
-          if (isLandmark) {
-            const catRu = translateCategoryTag(tags);
-            landmarks.push({
-              lat: elLat,
-              lng: elLng,
-              ruName: tags['name:ru'] || '',
-              rawName: tags.name || catRu,
-              rawDesc: tags['description:ru'] || tags.description || '',
-              categoryRu: catRu,
-              wikipedia: tags.wikipedia || '',
-              wikidata: tags.wikidata || '',
-              tags,
-              loaded: false
-            });
-            safeSidewalkNodes.push({
-              lat: elLat,
-              lng: elLng,
-              bonus: modes.includes('landmarks') ? 3.2 : 1.5,
-              isDedicatedFootway: true
-            });
-          }
-        }
-
-        // Добираем достопримечательности из Wikipedia при необходимости
-        if (modes.includes('landmarks') && landmarks.length < 4) {
-          for (const lang of ['ru', 'hu', 'en']) {
-            try {
-              const gUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${lat}|${lng}&gsradius=${Math.min(r, 10000)}&gslimit=8&format=json&origin=*`;
-              const gResp = await fetch(gUrl);
-              if (!gResp.ok) continue;
-              const gData = await gResp.json();
-              const list = gData.query?.geosearch || [];
-              for (const item of list) {
-                const tooClose = landmarks.some(m => haversineMeters(m.lat, m.lng, item.lat, item.lon) < 150);
-                if (!tooClose) {
-                  landmarks.push({
-                    lat: item.lat,
-                    lng: item.lon,
-                    ruName: lang === 'ru' ? item.title : '',
-                    rawName: item.title,
-                    rawDesc: '',
-                    categoryRu: 'Историческое место',
-                    wikipedia: `${lang}:${item.title}`,
-                    wikidata: '',
-                    tags: {},
-                    loaded: false
-                  });
-                  safeSidewalkNodes.push({ lat: item.lat, lng: item.lon, bonus: 3.0, isDedicatedFootway: true });
-                }
-              }
-              if (landmarks.length >= 5) break;
-            } catch (_) {}
-          }
-        }
-
-        // Отфильтровываем из safeSidewalkNodes те точки, которые примыкают вплотную к трассам без тротуаров
-        const verifiedNodes = safeSidewalkNodes.filter(n => {
-          return !noSidewalkPoints.some(bad => haversineMeters(n.lat, n.lng, bad.lat, bad.lng) < 22);
-        });
-
-        return {
-          safeNodes: verifiedNodes.length > 10 ? verifiedNodes : safeSidewalkNodes,
-          noSidewalkPoints,
-          landmarks,
-          avoidCrowds
-        };
-      }
-
-      // Выбор точки строго на тротуаре / пешеходной зоне
-      function pickSidewalkWaypoint(idealLat, idealLng, snapR, safeNodes, noSidewalkPoints, avoidCrowds, used, modes) {
-        let best = null;
-        let bestScore = -Infinity;
-
-        for (const n of safeNodes) {
-          const d = haversineMeters(idealLat, idealLng, n.lat, n.lng);
-          if (d > snapR) continue;
-          if (used.some(u => haversineMeters(u.lat, u.lng, n.lat, n.lng) < snapR * 0.55)) continue;
-
-          // Жёсткий штраф за близость к дорогам без тротуаров
-          let roadPenalty = 0;
-          for (const bad of noSidewalkPoints) {
-            const db = haversineMeters(bad.lat, bad.lng, n.lat, n.lng);
-            if (db < 45) roadPenalty += (45 - db) * 25;
-          }
-
-          let crowdPenalty = 0;
-          if (modes.includes('quiet')) {
-            for (const a of avoidCrowds) {
-              const dc = haversineMeters(a.lat, a.lng, n.lat, n.lng);
-              if (dc < 250) crowdPenalty += (250 - dc) * 4;
-            }
-          }
-
-          const jitter = modes.includes('explore') ? (Math.random() * 160) : 0;
-          const score = (n.bonus * 240) - (d * 0.32) - roadPenalty - crowdPenalty + jitter;
-          if (score > bestScore) {
-            bestScore = score;
-            best = n;
-          }
-        }
-
-        // Если в радиусе snapR не нашлось тротуара, расширяем поиск до 2.2 * snapR, чтобы не ставить точку на проезжей части
-        if (!best && safeNodes.length > 0) {
-          let closestSafe = null;
-          let minD = Infinity;
-          for (const n of safeNodes) {
-            if (used.some(u => haversineMeters(u.lat, u.lng, n.lat, n.lng) < 120)) continue;
-            const d = haversineMeters(idealLat, idealLng, n.lat, n.lng);
-            if (d < minD && d < snapR * 2.4) {
-              minD = d;
-              closestSafe = n;
-            }
-          }
-          if (closestSafe) return closestSafe;
-        }
-
-        return best || { lat: idealLat, lng: idealLng };
-      }
-
-      // Оценка безопасности построенного маршрута (процент пути по улицам с тротуарами)
-      function evaluateSidewalkSafety(coords, noSidewalkPoints) {
-        if (!coords || coords.length === 0) return 100;
-        if (!noSidewalkPoints || noSidewalkPoints.length === 0) return 99;
-
-        let unsafeSamples = 0;
-        const step = Math.max(1, Math.floor(coords.length / 80));
-        let totalSamples = 0;
-
-        for (let i = 0; i < coords.length; i += step) {
-          totalSamples++;
-          const pt = coords[i];
-          const nearUnsafe = noSidewalkPoints.some(bad => haversineMeters(pt[0], pt[1], bad.lat, bad.lng) < 16);
-          if (nearUnsafe) unsafeSamples++;
-        }
-
-        const safePct = Math.round(100 - (unsafeSamples / Math.max(1, totalSamples)) * 100);
-        return Math.max(55, Math.min(100, safePct));
-      }
-
-      async function queryOSRM(points) {
-        const coordStr = points.map(p => `${p[1].toFixed(6)},${p[0].toFixed(6)}`).join(';');
-        const urls = [
-          `https://routing.openstreetmap.de/routed-foot/route/v1/foot/${coordStr}?overview=full&geometries=geojson&steps=true`,
-          `https://router.project-osrm.org/route/v1/foot/${coordStr}?overview=full&geometries=geojson&steps=true`
-        ];
-
-        for (const url of urls) {
-          try {
-            const ctrl = new AbortController();
-            const timer = setTimeout(() => ctrl.abort(), 9500);
-            const resp = await fetch(url, { signal: ctrl.signal });
-            clearTimeout(timer);
-            if (!resp.ok) continue;
-            const data = await resp.json();
-            if (data.code === 'Ok' && data.routes?.[0]) {
-              const r = data.routes[0];
-              return {
-                coords: r.geometry.coordinates.map(c => [c[1], c[0]]),
-                distanceMeters: r.distance
-              };
-            }
-          } catch (_) {}
-        }
-        throw new Error('Ошибка сервера маршрутов OSRM');
-      }
-
-      // ==========================================
-      // 13. ГЕНЕРАЦИЯ КОЛЬЦЕВОГО ИЛИ ОТ ТОЧКИ К ТОЧКЕ МАРШРУТА
-      // ==========================================
-      const generateBtn = document.getElementById('generateBtn');
-
-      generateBtn.addEventListener('click', async () => {
-        const totalMinutes = state.hours * 60 + state.minutes;
-        if (totalMinutes < 10) {
-          showToast('Выбери минимум 10 минут прогулки');
-          return;
-        }
-
-        if (!state.startLatLng) {
-          if (state.liveUserLatLng) {
-            setStartPoint(state.liveUserLatLng[0], state.liveUserLatLng[1], true);
-          } else {
-            const c = map.getCenter();
-            setStartPoint(c.lat, c.lng, false);
-          }
-        }
-
-        const [startLat, startLng] = state.startLatLng;
-        const targetDist = (totalMinutes / 60) * state.paceKmh * 1000;
-
-        generateBtn.disabled = true;
-        generateBtn.innerHTML = '<span>⏳ ПРОВЕРКА ТРОТУАРОВ...</span>';
-
-        try {
-          let searchCenterLat = startLat;
-          let searchCenterLng = startLng;
-          let searchR = Math.max(900, targetDist * 0.55);
-
-          if (state.topology === 'p2p' && state.manualFinish && state.finishLatLng) {
-            searchCenterLat = (startLat + state.finishLatLng[0]) / 2;
-            searchCenterLng = (startLng + state.finishLatLng[1]) / 2;
-            const directAB = haversineMeters(startLat, startLng, state.finishLatLng[0], state.finishLatLng[1]);
-            searchR = Math.max(900, directAB * 0.85, targetDist * 0.55);
-          }
-
-          const { safeNodes, noSidewalkPoints, landmarks, avoidCrowds } =
-            await fetchSidewalkAndAreaData(searchCenterLat, searchCenterLng, searchR, state.activeModes);
-
-          let baseAngle = Math.random() * Math.PI * 2;
-          if (state.lastSectorAngle !== null) {
-            baseAngle = (state.lastSectorAngle + Math.PI * 0.6 + Math.random() * Math.PI * 0.8) % (Math.PI * 2);
-          }
-          state.lastSectorAngle = baseAngle;
-
-          let bestCandidate = null;
-          let bestCandidateScore = -Infinity;
-
-          // Пробуем 2 варианта угла/тротуаров и выбираем маршрут с лучшим покрытием тротуарами
-          for (let attempt = 0; attempt < 2; attempt++) {
-            const angle = (baseAngle + attempt * (Math.PI * 0.55)) % (Math.PI * 2);
-            let waypointsList = [];
-
-            if (state.topology === 'loop') {
-              // КОЛЬЦЕВОЙ МАРШРУТ (А -> WP1 -> WP2 -> WP3 -> А)
-              const buildLoopWps = (scale) => {
-                const dSide = targetDist * 0.23 * scale;
-                const dFar = targetDist * 0.33 * scale;
-                const spread = 0.56;
-
-                const i1 = destinationPoint(startLat, startLng, dSide, angle - spread);
-                const i2 = destinationPoint(startLat, startLng, dFar, angle);
-                const i3 = destinationPoint(startLat, startLng, dSide, angle + spread);
-
-                const snapR = Math.max(350, dSide * 0.65);
-                const chosen = [];
-                const wp1 = pickSidewalkWaypoint(i1[0], i1[1], snapR, safeNodes, noSidewalkPoints, avoidCrowds, chosen, state.activeModes);
-                chosen.push(wp1);
-                const wp2 = pickSidewalkWaypoint(i2[0], i2[1], snapR, safeNodes, noSidewalkPoints, avoidCrowds, chosen, state.activeModes);
-                chosen.push(wp2);
-                const wp3 = pickSidewalkWaypoint(i3[0], i3[1], snapR, safeNodes, noSidewalkPoints, avoidCrowds, chosen, state.activeModes);
-                chosen.push(wp3);
-                return chosen;
-              };
-
-              let wps = buildLoopWps(1.0);
-              let res = await queryOSRM([
-                [startLat, startLng],
-                [wps[0].lat, wps[0].lng],
-                [wps[1].lat, wps[1].lng],
-                [wps[2].lat, wps[2].lng],
-                [startLat, startLng]
-              ]);
-
-              const ratio = targetDist / Math.max(res.distanceMeters, 200);
-              if (ratio < 0.78 || ratio > 1.25) {
-                const scale = Math.max(0.45, Math.min(1.65, ratio));
-                wps = buildLoopWps(scale);
-                res = await queryOSRM([
-                  [startLat, startLng],
-                  [wps[0].lat, wps[0].lng],
-                  [wps[1].lat, wps[1].lng],
-                  [wps[2].lat, wps[2].lng],
-                  [startLat, startLng]
-                ]);
-              }
-
-              const safetyPct = evaluateSidewalkSafety(res.coords, noSidewalkPoints);
-              const distAccuracy = 100 - Math.min(50, Math.abs(res.distanceMeters - targetDist) / Math.max(targetDist, 1) * 100);
-              const totalScore = safetyPct * 2 + distAccuracy;
-
-              if (totalScore > bestCandidateScore) {
-                bestCandidateScore = totalScore;
-                bestCandidate = { ...res, safetyPct, finishPt: null };
-              }
-            } else {
-              // ОТ ТОЧКИ К ТОЧКЕ (А -> Б)
-              let destLat, destLng;
-              if (state.manualFinish && state.finishLatLng) {
-                [destLat, destLng] = state.finishLatLng;
-              } else {
-                // Автоматически подбираем точку Б на безопасном тротуаре на дистанции ~targetDist * 0.78 по прямой
-                const idealB = destinationPoint(startLat, startLng, targetDist * 0.76, angle);
-                const snappedB = pickSidewalkWaypoint(
-                  idealB[0], idealB[1], Math.max(450, targetDist * 0.25),
-                  safeNodes, noSidewalkPoints, avoidCrowds, [], state.activeModes
-                );
-                destLat = snappedB.lat;
-                destLng = snappedB.lng;
-              }
-
-              const directDist = haversineMeters(startLat, startLng, destLat, destLng);
-              const midLat = (startLat + destLat) / 2;
-              const midLng = (startLng + destLng) / 2;
-              const abBearing = Math.atan2(destLng - startLng, destLat - startLat);
-
-              // Если дистанция А-Б меньше желаемого времени прогулки — добавляем живописный крюк по парку/тротуару
-              const extraDetour = (!state.manualFinish || targetDist > directDist * 1.35)
-                ? Math.min(targetDist * 0.28, Math.max(120, (targetDist - directDist) * 0.45))
-                : Math.min(180, directDist * 0.15);
-
-              const sideSign = attempt === 0 ? 1 : -1;
-              const idealMid = destinationPoint(midLat, midLng, extraDetour, abBearing + sideSign * (Math.PI / 2));
-              const wpMid = pickSidewalkWaypoint(
-                idealMid[0], idealMid[1], Math.max(350, directDist * 0.4),
-                safeNodes, noSidewalkPoints, avoidCrowds, [], state.activeModes
-              );
-
-              waypointsList = [
-                [startLat, startLng],
-                [wpMid.lat, wpMid.lng],
-                [destLat, destLng]
-              ];
-
-              const res = await queryOSRM(waypointsList);
-              const safetyPct = evaluateSidewalkSafety(res.coords, noSidewalkPoints);
-              if (safetyPct > bestCandidateScore) {
-                bestCandidateScore = safetyPct;
-                bestCandidate = { ...res, safetyPct, finishPt: [destLat, destLng] };
-              }
-            }
-          }
-
-          if (state.topology === 'p2p' && bestCandidate.finishPt) {
-            setFinishPoint(bestCandidate.finishPt[0], bestCandidate.finishPt[1], state.manualFinish);
-          }
-
-          // Отбираем памятники рядом с маршрутом для флажков 🚩
-          let routePois = [];
-          if (state.activeModes.includes('landmarks')) {
-            const maxPoiDist = Math.max(350, bestCandidate.distanceMeters * 0.08);
-            const scoredPois = landmarks.map(lm => {
-              let minD = Infinity;
-              for (let i = 0; i < bestCandidate.coords.length; i += 3) {
-                const d = haversineMeters(lm.lat, lm.lng, bestCandidate.coords[i][0], bestCandidate.coords[i][1]);
-                if (d < minD) minD = d;
-              }
-              return { ...lm, distToRoute: minD };
-            }).filter(x => x.distToRoute <= maxPoiDist)
-              .sort((a, b) => a.distToRoute - b.distToRoute);
-
-            for (const p of scoredPois) {
-              if (!routePois.some(ex => haversineMeters(ex.lat, ex.lng, p.lat, p.lng) < 120)) {
-                routePois.push(p);
-              }
-              if (routePois.length >= 8) break;
-            }
-          }
-
-          renderRoute(bestCandidate.coords, bestCandidate.distanceMeters, avoidCrowds, routePois, bestCandidate.safetyPct);
-          saveRouteLocally(bestCandidate.coords, bestCandidate.distanceMeters, routePois, bestCandidate.safetyPct);
-
-          tripBtn.classList.add('visible');
-          if (state.activeModes.includes('landmarks') && routePois.length > 0) {
-            showToast(`Маршрут с тротуарами (${bestCandidate.safetyPct}%) • Мест 🚩: ${routePois.length}`);
-          } else {
-            showToast(`Маршрут построен! Тротуары и дорожки: ${bestCandidate.safetyPct}%`);
-          }
-        } catch (err) {
-          console.error(err);
-          showToast('Не удалось построить маршрут. Проверь интернет.');
-        } finally {
-          generateBtn.disabled = false;
-          generateBtn.innerHTML = '<span>⚡ ОБНОВИТЬ</span>';
-        }
-      });
-
-      function renderRoute(coords, distanceMeters, avoidZones = [], routePois = [], sidewalkPct = 98) {
-        state.routeCoords = coords;
-        state.distanceMeters = distanceMeters;
-        state.poiCount = routePois.length;
-        state.sidewalkScore = sidewalkPct;
-
-        if (routePolyline) map.removeLayer(routePolyline);
-        if (routeGlowPolyline) map.removeLayer(routeGlowPolyline);
-        flagMarkers.forEach(m => map.removeLayer(m));
-        flagMarkers = [];
-
-        routeGlowPolyline = L.polyline(coords, {
-          color: '#00f5a0',
-          weight: 9,
-          opacity: 0.22,
-          lineCap: 'round',
-          lineJoin: 'round'
-        }).addTo(map);
-
-        routePolyline = L.polyline(coords, {
-          color: '#00f5a0',
-          weight: 4,
-          opacity: 0.95,
-          lineCap: 'round',
-          lineJoin: 'round'
-        }).addTo(map);
-
-        placeKilometerMarkers(coords);
-
-        routePois.forEach(poi => {
-          const flagIcon = L.divIcon({
-            className: '',
-            html: '<div class="flag-pin">🚩</div>',
-            iconSize: [30, 30],
-            iconAnchor: [15, 15]
-          });
-          const marker = L.marker([poi.lat, poi.lng], { icon: flagIcon, zIndexOffset: 600 }).addTo(map);
-          marker.on('click', () => openPoiCard(poi));
-          flagMarkers.push(marker);
-        });
-
-        map.fitBounds(routePolyline.getBounds(), { padding: [55, 55] });
-
-        const distKm = (distanceMeters / 1000).toFixed(2);
-        const estMin = Math.round((distanceMeters / 1000) / state.paceKmh * 60);
-        const h = Math.floor(estMin / 60);
-        const m = estMin % 60;
-
-        let quietScore = 96;
-        if (avoidZones.length > 0) {
-          let nearCrowds = 0;
-          for (let i = 0; i < coords.length; i += 10) {
-            for (const a of avoidZones) {
-              if (haversineMeters(coords[i][0], coords[i][1], a.lat, a.lng) < 220) {
-                nearCrowds++;
-                break;
-              }
-            }
-          }
-          const sampled = Math.max(1, Math.ceil(coords.length / 10));
-          quietScore = Math.max(42, Math.round(100 - (nearCrowds / sampled) * 100));
-        }
-
-        state.quietScore = quietScore;
-        state.noveltyScore = Math.floor(85 + Math.random() * 14);
-
-        document.getElementById('statDist').textContent = `${distKm} км`;
-        document.getElementById('statTime').textContent = h > 0 ? `${h}ч ${m}м` : `${m} мин`;
-        updateDynamicTelemetryCell();
-        telemetryBar.classList.add('visible');
-      }
-
-      // ==========================================
-      // 14. ЛОКАЛЬНОЕ СОХРАНЕНИЕ МАРШРУТА И ТАЙЛОВ КАРТЫ
-      // ==========================================
-      function saveRouteLocally(coords, distanceMeters, pois, sidewalkPct) {
-        try {
-          localStorage.setItem(STORAGE_LAST_ROUTE, JSON.stringify({
-            topology: state.topology,
-            start: state.startLatLng,
-            finish: state.finishLatLng,
-            coords,
-            distanceMeters,
-            pois,
-            sidewalkPct
-          }));
-        } catch (_) {}
-      }
-
-      (function restoreSavedRoute() {
-        try {
-          const raw = localStorage.getItem(STORAGE_LAST_ROUTE);
-          if (!raw) return;
-          const saved = JSON.parse(raw);
-          if (saved && saved.coords && saved.coords.length > 1) {
-            if (saved.start) setStartPoint(saved.start[0], saved.start[1], false);
-            if (saved.topology === 'p2p' && saved.finish) {
-              state.topology = 'p2p';
-              topoBtns.forEach(b => b.classList.toggle('active', b.dataset.topo === 'p2p'));
-              p2pBar.classList.add('visible');
-              setFinishPoint(saved.finish[0], saved.finish[1], true);
-            }
-            renderRoute(saved.coords, saved.distanceMeters || 0, [], saved.pois || [], saved.sidewalkPct || 98);
-            tripBtn.classList.add('visible');
-          }
-        } catch (_) {}
-      })();
-
-      function latLngToTile(lat, lng, zoom) {
-        const x = Math.floor(((lng + 180) / 360) * Math.pow(2, zoom));
-        const latRad = lat * Math.PI / 180;
-        const y = Math.floor(
-          ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * Math.pow(2, zoom)
-        );
-        return { x, y };
-      }
-
-      document.getElementById('cacheTilesBtn').addEventListener('click', async () => {
-        if (!state.routeCoords || state.routeCoords.length === 0) {
-          showToast('Сначала построй маршрут');
-          return;
-        }
-        if (!('caches' in window)) {
-          showToast('Линия маршрута уже сохранена локально');
-          return;
-        }
-
-        const btn = document.getElementById('cacheTilesBtn');
-        btn.textContent = '⏳';
-
-        try {
-          const bounds = L.latLngBounds(state.routeCoords).pad(0.18);
-          const sw = bounds.getSouthWest();
-          const ne = bounds.getNorthEast();
-          const urls = [];
-
-          for (const z of [13, 14, 15]) {
-            const minT = latLngToTile(ne.lat, sw.lng, z);
-            const maxT = latLngToTile(sw.lat, ne.lng, z);
-            for (let x = minT.x; x <= maxT.x; x++) {
-              for (let y = minT.y; y <= maxT.y; y++) {
-                urls.push(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${y}/${x}`);
-                urls.push(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/${z}/${y}/${x}`);
-              }
-            }
-          }
-
-          const cappedUrls = urls.slice(0, 220);
-          const cache = await caches.open(TILE_CACHE_NAME);
-          let downloaded = 0;
-
-          for (let i = 0; i < cappedUrls.length; i += 10) {
-            const batch = cappedUrls.slice(i, i + 10);
-            await Promise.all(batch.map(async (u) => {
-              try {
-                const match = await cache.match(u);
-                if (!match) {
-                  const resp = await fetch(u);
-                  if (resp.ok) await cache.put(u, resp);
-                }
-                downloaded++;
-              } catch (_) {}
-            }));
-          }
-
-          btn.textContent = '✅';
-          btn.classList.add('cached');
-          showToast(`Карта сохранена в кэш: ${downloaded} фрагментов`);
-        } catch (_) {
-          btn.textContent = '💾';
-          showToast('Маршрут сохранён в памяти браузера');
-        }
-      });
-    })();
-  </script>
-</body>
-</html>
