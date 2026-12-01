@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#07090c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>DRIFT // Генератор прогулок v1.03</title>
+  <title>DRIFT // Генератор прогулок v1.04</title>
 
   <!-- Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
@@ -14,8 +14,8 @@
   <style>
     :root {
       --bg-void: #07090c;
-      --bg-panel: rgba(11, 15, 21, 0.95);
-      --bg-card: rgba(19, 25, 35, 0.9);
+      --bg-panel: rgba(11, 15, 21, 0.96);
+      --bg-card: rgba(19, 25, 35, 0.92);
       --border-subtle: rgba(255, 255, 255, 0.09);
       --border-accent: rgba(0, 245, 160, 0.45);
       --accent: #00f5a0;
@@ -120,7 +120,7 @@
       color: var(--cyan);
     }
 
-    /* Top HUD */
+    /* Top HUD (Без backdrop-filter, чтобы не создавался мыльный слой сверху на iOS) */
     .hud-top {
       position: fixed;
       top: max(12px, env(safe-area-inset-top));
@@ -132,6 +132,7 @@
       align-items: center;
       gap: 8px;
       pointer-events: none;
+      background: transparent;
     }
 
     .hud-left-group {
@@ -145,9 +146,7 @@
 
     .hud-pill {
       pointer-events: auto;
-      background: var(--bg-panel);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(11, 15, 21, 0.94);
       border: 1px solid var(--border-subtle);
       border-radius: 13px;
       padding: 7px 11px;
@@ -155,7 +154,7 @@
       align-items: center;
       gap: 8px;
       font-size: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
       flex: 1;
       min-width: 0;
     }
@@ -227,9 +226,7 @@
       height: 38px;
       flex-shrink: 0;
       border-radius: 11px;
-      background: var(--bg-panel);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(11, 15, 21, 0.94);
       border: 1px solid var(--border-subtle);
       color: var(--text-main);
       display: flex;
@@ -238,7 +235,7 @@
       cursor: pointer;
       font-size: 16px;
       transition: all 0.15s ease;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
     }
 
     .icon-btn:active {
@@ -249,7 +246,7 @@
     .icon-btn.active {
       border-color: var(--accent);
       color: var(--accent);
-      background: rgba(0, 245, 160, 0.12);
+      background: rgba(0, 245, 160, 0.14);
     }
 
     /* Slide-out Menu Drawer (Hamburger Menu) */
@@ -257,9 +254,7 @@
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(4, 6, 10, 0.72);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(4, 6, 10, 0.78);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.22s ease;
@@ -268,6 +263,8 @@
     .menu-backdrop.open {
       opacity: 1;
       pointer-events: auto;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
     }
 
     .menu-drawer {
@@ -463,13 +460,11 @@
       bottom: 0;
       z-index: 30;
       background: var(--bg-panel);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
       border-top: 1px solid var(--border-subtle);
       border-top-left-radius: 22px;
       border-top-right-radius: 22px;
       padding: 8px 14px max(14px, env(safe-area-inset-bottom));
-      box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.78);
+      box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.72);
       max-width: 540px;
       margin: 0 auto;
       transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
@@ -495,6 +490,22 @@
 
     .sheet-handle-row:active {
       cursor: grabbing;
+    }
+
+    /* Мини-сводка показывается ТОЛЬКО когда шторка свёрнута, чтобы не дублировать карточки снизу */
+    .sheet-mini-summary {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .sheet.collapsed .sheet-mini-summary {
+      visibility: visible;
+      opacity: 1;
     }
 
     .sheet-handle-pill {
@@ -1144,9 +1155,7 @@
       position: fixed;
       inset: 0;
       z-index: 70;
-      background: rgba(4, 6, 10, 0.72);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(4, 6, 10, 0.78);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -1155,6 +1164,8 @@
 
     .poi-modal-backdrop.open {
       display: flex;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
     }
 
     .poi-card {
@@ -1307,7 +1318,7 @@
       cursor: pointer;
     }
 
-    /* Interactive User Location Dot (Replaces Arrow) */
+    /* Interactive User Location Dot */
     .gps-dot-wrap {
       width: 44px;
       height: 44px;
@@ -1365,8 +1376,8 @@
         <div class="brand-dot" id="gpsDot"></div>
         <div style="min-width:0;">
           <div class="hud-title-row">
-            <span class="hud-title">DRIFT v1.03</span>
-            <span class="gps-timer-badge" id="gpsTimerBadge">GPS LIVE</span>
+            <span class="hud-title">DRIFT v1.04</span>
+            <span class="gps-timer-badge" id="gpsTimerBadge">поиск...</span>
           </div>
           <div class="hud-status" id="statusText">Определение координат...</div>
         </div>
@@ -1387,7 +1398,7 @@
         <button class="menu-close-btn" id="closeMenuBtn" title="Закрыть меню">✕</button>
       </div>
 
-      <!-- Moved Save Map Button -->
+      <!-- Save Map Button -->
       <div class="menu-save-card" id="cacheTilesBtn" role="button" tabindex="0">
         <div class="menu-save-info">
           <div class="menu-save-title" id="cacheTilesTitle">Сохранить карту</div>
@@ -1432,7 +1443,7 @@
   <!-- Interactive Bottom Control Sheet -->
   <div class="sheet" id="controlSheet">
     <div class="sheet-handle-row" id="sheetHeader">
-      <span style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);" id="miniSummary">0ч 45м • ~3.8 км</span>
+      <span class="sheet-mini-summary" id="miniSummary">0ч 45м • ~3.8 км</span>
       <div class="sheet-handle-pill">
         <div class="sheet-handle"></div>
       </div>
@@ -1554,8 +1565,8 @@
             <div class="trip-metric-val cyan" id="tripElapsed">00:00</div>
             <div class="trip-metric-lbl">В пути</div>
           </div>
-          <div class="trip-metric-card">
-            <div class="trip-metric-val accent" id="tripWalked">0.00 км</div>
+          <div class="trip-metric-card" id="tripWalkedCard" title="Двойной тап для теста +5 м">
+            <div class="trip-metric-val accent" id="tripWalked">0 м</div>
             <div class="trip-metric-lbl">Пройдено</div>
           </div>
           <div class="trip-metric-card">
@@ -1583,7 +1594,7 @@
   <script>
     (() => {
       // ==========================================
-      // 1. СОСТОЯНИЕ ПРИЛОЖЕНИЯ (ЛИЧНАЯ СЕССИЯ v1.03)
+      // 1. СОСТОЯНИЕ ПРИЛОЖЕНИЯ (ЛИЧНАЯ СЕССИЯ v1.04)
       // ==========================================
       const STORAGE_LAST_ROUTE = 'drift_personal_route_v103';
       const STORAGE_TRIP_HISTORY = 'drift_trip_history_v103';
@@ -1632,6 +1643,24 @@
 
       function updateStatus(text) {
         document.getElementById('statusText').textContent = text;
+      }
+
+      function formatWalkedDist(meters) {
+        if (meters < 1000) {
+          return `${Math.round(meters)} м`;
+        }
+        return `${(meters / 1000).toFixed(2)} км`;
+      }
+
+      function updateGpsTimerBadge() {
+        const badge = document.getElementById('gpsTimerBadge');
+        if (!badge) return;
+        if (!state.lastGpsTimestamp) {
+          badge.textContent = 'поиск...';
+          return;
+        }
+        const secAgo = Math.max(0, Math.floor((Date.now() - state.lastGpsTimestamp) / 1000));
+        badge.textContent = `${secAgo}с назад`;
       }
 
       // ==========================================
@@ -1683,7 +1712,7 @@
               <span class="history-type-tag">${item.typeLabel}</span>
             </div>
             <div class="history-item-stats">
-              <span class="history-dist">${item.distKm} км</span>
+              <span class="history-dist">${item.distLabel || (item.distKm + ' км')}</span>
               <span>${item.durationStr}</span>
               <span style="color: var(--text-muted); font-size: 11px;">${item.paceStr} км/ч</span>
             </div>
@@ -1926,6 +1955,7 @@
       }
 
       function updateMiniSummary() {
+        if (state.tripActive) return;
         const totalMin = state.hours * 60 + state.minutes;
         const estKm = ((totalMin / 60) * state.paceKmh).toFixed(1);
         document.getElementById('miniSummary').textContent =
@@ -2268,7 +2298,7 @@
         const [lat, lng] = state.liveUserLatLng;
         const acc = state.gpsAccuracy ? `±${Math.round(state.gpsAccuracy)} м` : '—';
         const walkedInfo = state.tripActive
-          ? `<br/>Пройдено за трип: <b>${(state.tripDistanceMeters / 1000).toFixed(2)} км</b>`
+          ? `<br/>Пройдено за трип: <b>${formatWalkedDist(state.tripDistanceMeters)}</b>`
           : '';
         return `
           <div class="gps-popup-title">📍 Моя геопозиция</div>
@@ -2309,7 +2339,7 @@
         state.lastGpsTimestamp = Date.now();
         state.liveUserLatLng = newPt;
 
-        // Подсчёт пройденной дистанции во время активного трипа
+        // Подсчёт пройденной дистанции во время активного трипа (включая малые шаги от 1.2 м)
         if (state.tripActive) {
           if (!state.lastCountedLatLng) {
             state.lastCountedLatLng = newPt;
@@ -2319,8 +2349,9 @@
               state.lastCountedLatLng[0], state.lastCountedLatLng[1],
               latitude, longitude
             );
-            const minStep = Math.max(3, Math.min(10, (accuracy || 10) * 0.25));
-            if (accuracy <= 100 && stepDist >= minStep && stepDist < 500) {
+            const accVal = accuracy || 15;
+            const minStep = accVal <= 35 ? 1.2 : Math.max(3, Math.min(12, accVal * 0.25));
+            if (accVal <= 100 && stepDist >= minStep && stepDist < 500) {
               state.tripDistanceMeters += stepDist;
               state.lastCountedLatLng = newPt;
               state.tripTrackCoords.push(newPt);
@@ -2370,7 +2401,7 @@
         }
 
         document.getElementById('gpsDot').classList.remove('warn');
-        document.getElementById('gpsTimerBadge').textContent = `±${Math.round(accuracy)}м`;
+        updateGpsTimerBadge();
 
         if (firstGpsLock) {
           firstGpsLock = false;
@@ -2398,7 +2429,7 @@
         gpsWatchId = navigator.geolocation.watchPosition(
           handleGpsSuccess,
           handleGpsError,
-          { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
+          { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
         );
       }
 
@@ -2423,17 +2454,23 @@
             handleGpsError();
             if (manual) showToast('Не удалось поймать GPS. Тапни по карте.');
           },
-          { enableHighAccuracy: true, timeout: 7000, maximumAge: 2000 }
+          { enableHighAccuracy: true, timeout: 7000, maximumAge: 0 }
         );
       }
 
       startLiveGpsTracking();
       pollGpsOnce(false);
+
+      // Секундный тикер: обновляет таймер GPS сверху и принудительно опрашивает координаты в активном трипе
       setInterval(() => {
-        if (Date.now() - state.lastGpsTimestamp > 9500) {
+        updateGpsTimerBadge();
+        const staleMs = Date.now() - state.lastGpsTimestamp;
+        if (state.tripActive && staleMs > 2500) {
+          pollGpsOnce(false);
+        } else if (!state.tripActive && staleMs > 9500) {
           pollGpsOnce(false);
         }
-      }, 10000);
+      }, 1000);
 
       document.getElementById('locateBtn').addEventListener('click', () => {
         startLiveGpsTracking();
@@ -2516,6 +2553,7 @@
       const activeTripView = document.getElementById('activeTripView');
       const finishTripBtn = document.getElementById('finishTripBtn');
       const tripCenterMeBtn = document.getElementById('tripCenterMeBtn');
+      const tripWalkedCard = document.getElementById('tripWalkedCard');
       let tripTimerInterval = null;
 
       function updateTripUI() {
@@ -2525,14 +2563,15 @@
         const ss = String(elapsedSec % 60).padStart(2, '0');
 
         const walkedKm = state.tripDistanceMeters / 1000;
+        const walkedText = formatWalkedDist(state.tripDistanceMeters);
         const remainMeters = Math.max(0, state.distanceMeters - state.tripDistanceMeters);
         const currentPace = elapsedSec > 10 ? (walkedKm / (elapsedSec / 3600)) : 0;
 
         document.getElementById('tripElapsed').textContent = `${mm}:${ss}`;
-        document.getElementById('tripWalked').textContent = `${walkedKm.toFixed(2)} км`;
+        document.getElementById('tripWalked').textContent = walkedText;
         document.getElementById('tripRemaining').textContent = `${(remainMeters / 1000).toFixed(2)} км`;
         document.getElementById('tripLivePace').textContent = `Темп: ${currentPace.toFixed(1)} км/ч`;
-        document.getElementById('miniSummary').textContent = `В пути ${mm}:${ss} • ${walkedKm.toFixed(2)} км`;
+        document.getElementById('miniSummary').textContent = `В пути ${mm}:${ss} • ${walkedText}`;
 
         if (state.tripTrackCoords.length > 1) {
           if (!walkedPolyline) {
@@ -2546,6 +2585,14 @@
           }
         }
       }
+
+      // Двойной тап по карточке «ПРОЙДЕНО» — быстрый тест +5 м в помещении
+      tripWalkedCard.addEventListener('dblclick', () => {
+        if (!state.tripActive) return;
+        state.tripDistanceMeters += 5;
+        updateTripUI();
+        showToast('Тест шага: +5 м');
+      });
 
       tripBtn.addEventListener('click', () => {
         state.tripActive = true;
@@ -2587,7 +2634,7 @@
         const elapsedSec = Math.max(1, Math.floor((Date.now() - state.tripStartTime) / 1000));
         const totalMin = Math.max(1, Math.round(elapsedSec / 60));
         const walkedKmNum = state.tripDistanceMeters / 1000;
-        const walkedKmStr = walkedKmNum.toFixed(2);
+        const walkedLabel = formatWalkedDist(state.tripDistanceMeters);
         const avgPaceStr = (walkedKmNum / (elapsedSec / 3600)).toFixed(1);
 
         const now = new Date();
@@ -2597,7 +2644,8 @@
         saveTripToHistory({
           dateStr,
           typeLabel: state.topology === 'p2p' ? 'А → Б' : 'Кольцо',
-          distKm: walkedKmStr,
+          distKm: walkedKmNum.toFixed(2),
+          distLabel: walkedLabel,
           durationStr: totalMin >= 60 ? `${Math.floor(totalMin / 60)}ч ${totalMin % 60}м` : `${totalMin} мин`,
           paceStr: avgPaceStr
         });
@@ -2613,7 +2661,7 @@
         }
         updateMiniSummary();
 
-        showToast(`Трип сохранён в историю: ${walkedKmStr} км за ${totalMin} мин`, 4500);
+        showToast(`Трип сохранён в историю: ${walkedLabel} за ${totalMin} мин`, 4500);
       });
 
       // ==========================================
